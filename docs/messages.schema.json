@@ -1,0 +1,2405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Expedition v1 \u00b7 server messages",
+  "$defs": {
+    "event": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "tick": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind",
+        "tick"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "evade",
+                  "airborne",
+                  "absorb",
+                  "block",
+                  "damage",
+                  "down",
+                  "shear",
+                  "short"
+                ]
+              }
+            },
+            "not": {
+              "required": [
+                "storm"
+              ],
+              "properties": {
+                "storm": {
+                  "const": true
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "agent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "hazard": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "shape": {
+                "enum": [
+                  "line",
+                  "disk",
+                  "ring",
+                  "share",
+                  "low",
+                  "pool",
+                  "fan"
+                ]
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "impact": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "source",
+              "agent",
+              "hazard",
+              "pattern",
+              "shape",
+              "start",
+              "impact"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "salvage",
+                  "refill"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "site",
+              "to",
+              "x",
+              "y"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "refill"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              }
+            },
+            "required": [
+              "amount"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "hit"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "punish": {
+                "type": "boolean"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "guarded": {
+                "enum": [
+                  true
+                ]
+              },
+              "glancing": {
+                "enum": [
+                  true
+                ]
+              },
+              "vent": {
+                "enum": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "agent",
+              "id",
+              "amount",
+              "punish",
+              "x",
+              "y"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "supply",
+                  "missed_supply"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              }
+            },
+            "required": [
+              "agent",
+              "to"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "recall",
+                  "missed_recall"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "site": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "agent",
+              "to",
+              "site"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "reboot"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "kit": {
+                "type": "boolean"
+              },
+              "lost": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "remaining": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "agent",
+              "kit",
+              "lost",
+              "remaining",
+              "x",
+              "y"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "induction"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "consumed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "agent",
+              "id",
+              "sources",
+              "consumed"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "strike"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "contact": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "from": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "to": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "ability": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "affinity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "radius": {
+                "type": "number"
+              },
+              "direction": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "agent",
+              "contact",
+              "from",
+              "to",
+              "ability",
+              "affinity",
+              "radius",
+              "direction"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "couple"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "partner": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "affinity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "previous": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "force": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "agent",
+              "partner",
+              "id",
+              "affinity",
+              "previous",
+              "force",
+              "x",
+              "y"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "damage",
+                  "down"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "source": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "storm": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "agent",
+              "source",
+              "storm"
+            ],
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    "cast": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "enum": [
+            "idle",
+            "primary",
+            "secondary",
+            "skill",
+            "ultimate",
+            "dodge",
+            "jump",
+            "repair",
+            "revive",
+            "use",
+            "supply",
+            "recall"
+          ]
+        },
+        "elapsed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wind": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ally": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aim": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "op",
+        "elapsed",
+        "wind",
+        "active",
+        "total",
+        "target",
+        "ally",
+        "aim",
+        "pos"
+      ],
+      "additionalProperties": false
+    },
+    "pilot": {
+      "type": "object",
+      "properties": {
+        "class": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "face": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "velocity": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "lift": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "drop": {
+          "type": "number"
+        },
+        "hp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_hp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "energy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "stability": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "shield": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 68
+        },
+        "cost": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "fatigue": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cd": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "busy": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cast": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cast"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "invuln": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stagger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "guard": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "counter": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "down": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gift_cd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revives": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reboots": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "kits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "gear": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "replace": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "offer": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signal": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "route",
+                        "regroup",
+                        "help",
+                        "burst",
+                        "supply",
+                        "danger"
+                      ]
+                    },
+                    "pos": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -500,
+                        "maximum": 500
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "pos"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ],
+              "items": false,
+              "minItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "travel": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ],
+              "items": false,
+              "minItems": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zone": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ],
+              "items": false,
+              "minItems": 4
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tether": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 4
+        },
+        "impulse": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "trade": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "slot": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "item": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 15
+                },
+                "until": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "from",
+                "slot",
+                "item",
+                "until"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "class",
+        "pos",
+        "face",
+        "velocity",
+        "lift",
+        "height",
+        "drop",
+        "hp",
+        "max_hp",
+        "energy",
+        "stability",
+        "shield",
+        "cost",
+        "fatigue",
+        "cd",
+        "busy",
+        "cast",
+        "invuln",
+        "stagger",
+        "guard",
+        "counter",
+        "down",
+        "hit",
+        "evaded",
+        "gift_cd",
+        "revives",
+        "reboots",
+        "kits",
+        "gear",
+        "replace",
+        "offer",
+        "signal",
+        "travel",
+        "zone",
+        "trade"
+      ],
+      "additionalProperties": true
+    },
+    "machine": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "kind": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 51
+        },
+        "site": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "height": {
+          "type": "number"
+        },
+        "face": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "aim": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "radius": {
+          "type": "number"
+        },
+        "aggro": {
+          "type": "boolean"
+        },
+        "phase": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "affinity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "focus": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "timing": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_hp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stability": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_stability": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "break_left": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "charge": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "locked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cooldown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "change": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mark": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vulnerable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "support": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vanes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4095
+        },
+        "vent": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 3
+        },
+        "grid": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 2
+        },
+        "rolled": {
+          "type": "number"
+        },
+        "orbit": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "relays": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "hull": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 9,
+          "maxItems": 9
+        },
+        "contact": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "tow": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "state": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "state_by": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "clear": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "site",
+        "pos",
+        "height",
+        "face",
+        "aim",
+        "radius",
+        "aggro",
+        "phase",
+        "affinity",
+        "focus",
+        "timing",
+        "pattern",
+        "hp",
+        "max_hp",
+        "stability",
+        "max_stability",
+        "break_left",
+        "charge",
+        "locked",
+        "cooldown",
+        "change",
+        "mark",
+        "hit",
+        "vulnerable",
+        "support",
+        "state",
+        "state_by",
+        "clear"
+      ],
+      "additionalProperties": true
+    },
+    "hazard": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "shape": {
+          "enum": [
+            "line",
+            "disk",
+            "ring",
+            "share",
+            "low",
+            "pool",
+            "fan"
+          ]
+        },
+        "a": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "b": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "radius": {
+          "type": "number"
+        },
+        "inner": {
+          "type": "number"
+        },
+        "pull": {
+          "type": "number"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "impact": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "damage": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "affinity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "bound": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "beam": {
+          "enum": [
+            true
+          ]
+        },
+        "screen": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ],
+          "items": false,
+          "minItems": 2
+        },
+        "haul": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 3
+        },
+        "guide": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 2
+        },
+        "sweep": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 11
+        },
+        "feed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "front": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "echo": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "source",
+        "pattern",
+        "shape",
+        "a",
+        "b",
+        "radius",
+        "inner",
+        "pull",
+        "id",
+        "start",
+        "impact",
+        "end",
+        "damage",
+        "affinity"
+      ],
+      "additionalProperties": true
+    },
+    "ability": {
+      "type": "object",
+      "properties": {
+        "wind": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "power": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "force": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "area": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "wind",
+        "active",
+        "recovery",
+        "cost",
+        "cd",
+        "power",
+        "force",
+        "area",
+        "reach"
+      ],
+      "additionalProperties": false
+    },
+    "site": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "kind": {
+          "enum": [
+            "patrol",
+            "camp",
+            "field",
+            "cache",
+            "station",
+            "rail"
+          ]
+        },
+        "affinity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "cleared": {
+          "type": "boolean"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "salvage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "installation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "grid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stock": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 11
+        },
+        "launch_ticks": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "pos",
+        "kind",
+        "affinity",
+        "cleared",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "world": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "enum": [
+            "day1",
+            "night1",
+            "day2",
+            "night2",
+            "prepare",
+            "final"
+          ]
+        },
+        "tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "since": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "xp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "storm": {
+          "type": "object",
+          "properties": {
+            "center": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "radius": {
+              "type": "number"
+            },
+            "remaining": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "closing": {
+              "type": "boolean"
+            },
+            "docked": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "required": [
+            "center",
+            "radius",
+            "remaining",
+            "closing",
+            "docked"
+          ],
+          "additionalProperties": false
+        },
+        "cleared": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "bosses": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 37
+          }
+        },
+        "team": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pilot"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "enemies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/machine"
+          }
+        },
+        "hazards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hazard"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "supplies": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ],
+            "items": false,
+            "minItems": 2
+          }
+        },
+        "result": {
+          "anyOf": [
+            {
+              "enum": [
+                "wipe",
+                "collapse",
+                "victory"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "stage",
+        "tick",
+        "since",
+        "limit",
+        "xp",
+        "level",
+        "storm",
+        "cleared",
+        "bosses",
+        "team",
+        "enemies",
+        "hazards",
+        "events",
+        "supplies",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    "info": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "enum": [
+            "agent",
+            "compact",
+            "fixture",
+            "local"
+          ]
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "boss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "weakness": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "hz": {
+          "enum": [
+            30
+          ]
+        },
+        "step": {
+          "enum": [
+            3
+          ]
+        },
+        "closing_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "extent": {
+          "type": "number"
+        },
+        "obstacles": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "bridges": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "causeways": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 5,
+            "maxItems": 5
+          }
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/site"
+          }
+        },
+        "site_heights": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "native": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "coupling": {
+          "type": "object",
+          "properties": {
+            "residue": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "window": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "force": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "residue",
+            "window",
+            "force"
+          ],
+          "additionalProperties": false
+        },
+        "kits": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ability"
+            },
+            "minItems": 7,
+            "maxItems": 7
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "profile",
+        "names",
+        "classes",
+        "boss",
+        "weakness",
+        "hz",
+        "step",
+        "closing_ticks",
+        "extent",
+        "obstacles",
+        "bridges",
+        "causeways",
+        "sites",
+        "site_heights",
+        "native",
+        "coupling",
+        "kits"
+      ],
+      "additionalProperties": true
+    },
+    "waiting": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "waiting"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": true
+    },
+    "selection": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "selection"
+          ]
+        },
+        "v": {
+          "enum": [
+            1
+          ]
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "profile": {
+          "enum": [
+            "agent",
+            "compact",
+            "fixture",
+            "local"
+          ]
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "locked": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "roster": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "connected": {
+                "type": "boolean"
+              },
+              "class": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ready": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "connected",
+              "class",
+              "ready"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "profile",
+        "names",
+        "seconds",
+        "locked",
+        "classes",
+        "roster"
+      ],
+      "additionalProperties": true
+    },
+    "player": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "observation"
+          ]
+        },
+        "v": {
+          "enum": [
+            1
+          ]
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "last": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "link_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "world": {
+          "$ref": "#/$defs/world"
+        },
+        "info": {
+          "$ref": "#/$defs/info"
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "slot",
+        "last",
+        "world"
+      ],
+      "additionalProperties": true
+    },
+    "global": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "observation"
+          ]
+        },
+        "world": {
+          "$ref": "#/$defs/world"
+        },
+        "info": {
+          "$ref": "#/$defs/info"
+        }
+      },
+      "required": [
+        "type",
+        "world"
+      ],
+      "additionalProperties": true,
+      "not": {
+        "required": [
+          "slot"
+        ]
+      }
+    },
+    "echo": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "echo"
+          ]
+        },
+        "echo": {
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "echo"
+      ],
+      "additionalProperties": true
+    },
+    "deployment": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "deployment"
+          ]
+        },
+        "world": {
+          "$ref": "#/$defs/world"
+        },
+        "info": {
+          "$ref": "#/$defs/info"
+        }
+      },
+      "required": [
+        "type",
+        "world",
+        "info"
+      ],
+      "additionalProperties": true
+    },
+    "arrival": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "arrival"
+          ]
+        },
+        "world": {
+          "$ref": "#/$defs/world"
+        },
+        "info": {
+          "$ref": "#/$defs/info"
+        }
+      },
+      "required": [
+        "type",
+        "world",
+        "info"
+      ],
+      "additionalProperties": true
+    },
+    "final": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "final"
+          ]
+        },
+        "world": {
+          "$ref": "#/$defs/world"
+        },
+        "info": {
+          "$ref": "#/$defs/info"
+        },
+        "results": {
+          "type": "object",
+          "properties": {
+            "scores": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "scores",
+            "ticks"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "type",
+        "world",
+        "info",
+        "results"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/selection"
+    },
+    {
+      "$ref": "#/$defs/waiting"
+    },
+    {
+      "$ref": "#/$defs/player"
+    },
+    {
+      "$ref": "#/$defs/global"
+    },
+    {
+      "$ref": "#/$defs/echo"
+    },
+    {
+      "$ref": "#/$defs/deployment"
+    },
+    {
+      "$ref": "#/$defs/arrival"
+    },
+    {
+      "$ref": "#/$defs/final"
+    }
+  ]
+}

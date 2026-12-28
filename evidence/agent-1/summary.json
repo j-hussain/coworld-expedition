@@ -1,0 +1,310 @@
+{
+  "sdk": "0.1.69",
+  "manifest_sha256": "1eff50e3797b3468f010b11a003834ac7be60a4ed6dc1d088f46d3857d52b9a6",
+  "game": "expedition-game:coworld-3337defe5ef1",
+  "players": [
+    {
+      "slot": 0,
+      "id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65",
+      "exit": 0,
+      "oom_killed": false,
+      "running": false,
+      "sdk_state": "exited",
+      "sdk_exit": 0
+    },
+    {
+      "slot": 1,
+      "id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65",
+      "exit": 0,
+      "oom_killed": false,
+      "running": false,
+      "sdk_state": "exited",
+      "sdk_exit": 0
+    },
+    {
+      "slot": 2,
+      "id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65",
+      "exit": 0,
+      "oom_killed": false,
+      "running": false,
+      "sdk_state": "exited",
+      "sdk_exit": 0
+    }
+  ],
+  "profile": "agent",
+  "seed": 453131673,
+  "boss": 2,
+  "classes": [
+    0,
+    2,
+    5
+  ],
+  "ticks": 50245,
+  "scores": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "stage": "final",
+  "outcome": "victory",
+  "periods": [
+    18030,
+    2199,
+    18030,
+    4231,
+    720,
+    7035
+  ],
+  "timing": {
+    "paced": false,
+    "play_ms": 189209,
+    "simulation_us": 6248161,
+    "startup_ms": 6418
+  },
+  "network": [
+    {
+      "absent": 0,
+      "actions": 16749,
+      "connections": 1,
+      "disconnects": 0,
+      "elapsed_us": 120893491,
+      "illegal": 0,
+      "invalid": 0,
+      "late": 0,
+      "max_us": 302362,
+      "p50_us": 2439,
+      "p95_us": 57226,
+      "p99_us": 69921,
+      "received_bytes": 1169190,
+      "sent_bytes": 49106532,
+      "timeouts": 0
+    },
+    {
+      "absent": 0,
+      "actions": 16749,
+      "connections": 1,
+      "disconnects": 0,
+      "elapsed_us": 84758034,
+      "illegal": 0,
+      "invalid": 0,
+      "late": 0,
+      "max_us": 307521,
+      "p50_us": 2407,
+      "p95_us": 9044,
+      "p99_us": 65379,
+      "received_bytes": 1210582,
+      "sent_bytes": 49105959,
+      "timeouts": 0
+    },
+    {
+      "absent": 0,
+      "actions": 16749,
+      "connections": 1,
+      "disconnects": 0,
+      "elapsed_us": 82495554,
+      "illegal": 0,
+      "invalid": 0,
+      "late": 0,
+      "max_us": 320331,
+      "p50_us": 2462,
+      "p95_us": 9184,
+      "p99_us": 67763,
+      "received_bytes": 1138684,
+      "sent_bytes": 49106243,
+      "timeouts": 0
+    }
+  ],
+  "checksum": 4206732326,
+  "policies": [
+    {
+      "slot": 0,
+      "retries": 0,
+      "style": "crew",
+      "calls": 16749,
+      "errors": 0,
+      "compute_us": 60165023,
+      "wall_ms": 190479
+    },
+    {
+      "slot": 1,
+      "retries": 0,
+      "style": "crew",
+      "calls": 16749,
+      "errors": 0,
+      "compute_us": 43266080,
+      "wall_ms": 190243
+    },
+    {
+      "slot": 2,
+      "retries": 0,
+      "style": "crew",
+      "calls": 16749,
+      "errors": 0,
+      "compute_us": 41609585,
+      "wall_ms": 190301
+    }
+  ],
+  "completed": {
+    "elapsed_ms": 196229,
+    "export_ms": 548,
+    "kind": "completed",
+    "replay_bytes": 522365,
+    "score": 1.0,
+    "ticks": 50245
+  },
+  "simulated_s": 1674.833,
+  "sizes": {
+    "results.json": 5189,
+    "events.json": 1480953,
+    "replay": 522365
+  },
+  "events_sha256": "57bd2b5d61d4f12304c9e973015d49e2a79229caa3a1ae75493a7116c1b91b31",
+  "replay_sha256": "bb9059b7db70981d29f00e6034f59c59ae356bf21cb49aec5ab8799a38b5b49a",
+  "started": "2026-12-28T02:07:27+00:00",
+  "command": [
+    "coworld",
+    "run-episode",
+    "dist/coworld_manifest.json",
+    "--variant",
+    "default",
+    "--timeout-seconds",
+    "620",
+    "-o",
+    "runs/softmax-015/agent-1",
+    "--verify-replay"
+  ],
+  "platform": {
+    "host": "Darwin 27.3.0 arm64",
+    "docker": "29.5.2",
+    "engine": "aarch64 cgroup2 6 CPUs",
+    "sdk": "0.1.69"
+  },
+  "cli_seconds": 200.287,
+  "interval_s": 1.0,
+  "containers": {
+    "game": {
+      "limits": {
+        "cpu": 1.0,
+        "memory": 536870912,
+        "memorySwap": 536870912,
+        "image": "expedition-game:coworld-3337defe5ef1",
+        "image_id": "sha256:3337defe5ef1bed174a6d3a230b4075e66768dc6db387d1ba72d4803c8841b7d"
+      },
+      "samples": 192,
+      "first": {
+        "wall_s": 1.459,
+        "memory_bytes": 4943872,
+        "cpu_s": 0.036056,
+        "throttled_s": 0.0,
+        "periods": 1,
+        "throttled_periods": 0,
+        "rx": 200,
+        "tx": 42
+      },
+      "last": {
+        "wall_s": 197.289,
+        "memory_bytes": 25878528,
+        "cpu_s": 31.562532,
+        "throttled_s": 0.00258,
+        "periods": 1912,
+        "throttled_periods": 1,
+        "rx": 10472813,
+        "tx": 151873046
+      },
+      "sampled_max_mib": 24.68
+    },
+    "player-0": {
+      "limits": {
+        "cpu": 0.25,
+        "memory": 268435456,
+        "memorySwap": 268435456,
+        "image": "expedition-policy:coworld-dfd2ed4ed3a8",
+        "image_id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65"
+      },
+      "samples": 192,
+      "first": {
+        "wall_s": 2.584,
+        "memory_bytes": 16035840,
+        "cpu_s": 0.26809,
+        "throttled_s": 0.6202,
+        "periods": 10,
+        "throttled_periods": 9,
+        "rx": 418,
+        "tx": 42
+      },
+      "last": {
+        "wall_s": 198.696,
+        "memory_bytes": 60305408,
+        "cpu_s": 47.816213,
+        "throttled_s": 80.39109,
+        "periods": 1970,
+        "throttled_periods": 1473,
+        "rx": 50655457,
+        "tx": 3487088
+      },
+      "sampled_max_mib": 57.51
+    },
+    "player-1": {
+      "limits": {
+        "cpu": 0.25,
+        "memory": 268435456,
+        "memorySwap": 268435456,
+        "image": "expedition-policy:coworld-dfd2ed4ed3a8",
+        "image_id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65"
+      },
+      "samples": 192,
+      "first": {
+        "wall_s": 2.601,
+        "memory_bytes": 16519168,
+        "cpu_s": 0.269,
+        "throttled_s": 0.62247,
+        "periods": 10,
+        "throttled_periods": 9,
+        "rx": 460,
+        "tx": 42
+      },
+      "last": {
+        "wall_s": 198.715,
+        "memory_bytes": 60051456,
+        "cpu_s": 46.272698,
+        "throttled_s": 44.10072,
+        "periods": 1970,
+        "throttled_periods": 865,
+        "rx": 50579071,
+        "tx": 3526098
+      },
+      "sampled_max_mib": 57.27
+    },
+    "player-2": {
+      "limits": {
+        "cpu": 0.25,
+        "memory": 268435456,
+        "memorySwap": 268435456,
+        "image": "expedition-policy:coworld-dfd2ed4ed3a8",
+        "image_id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65"
+      },
+      "samples": 192,
+      "first": {
+        "wall_s": 2.606,
+        "memory_bytes": 18694144,
+        "cpu_s": 0.266426,
+        "throttled_s": 0.65468,
+        "periods": 10,
+        "throttled_periods": 9,
+        "rx": 502,
+        "tx": 42
+      },
+      "last": {
+        "wall_s": 198.722,
+        "memory_bytes": 60035072,
+        "cpu_s": 46.475236,
+        "throttled_s": 38.48652,
+        "periods": 1971,
+        "throttled_periods": 1003,
+        "rx": 50636402,
+        "tx": 3455306
+      },
+      "sampled_max_mib": 57.25
+    }
+  }
+}

@@ -1,0 +1,8 @@
+**
+!build/
+!build/expedition
+!build/client/
+!build/client/**
+!notices/
+!notices/server.txt
+!notices/musl-1.2.3.txt

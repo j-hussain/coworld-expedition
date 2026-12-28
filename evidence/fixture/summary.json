@@ -1,0 +1,179 @@
+{
+  "sdk": "0.1.69",
+  "manifest_sha256": "1eff50e3797b3468f010b11a003834ac7be60a4ed6dc1d088f46d3857d52b9a6",
+  "game": "expedition-game:coworld-3337defe5ef1",
+  "players": [
+    {
+      "slot": 0,
+      "id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65",
+      "exit": 0,
+      "oom_killed": false,
+      "running": false,
+      "sdk_state": "exited",
+      "sdk_exit": 0
+    },
+    {
+      "slot": 1,
+      "id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65",
+      "exit": 0,
+      "oom_killed": false,
+      "running": false,
+      "sdk_state": "exited",
+      "sdk_exit": 0
+    },
+    {
+      "slot": 2,
+      "id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65",
+      "exit": 0,
+      "oom_killed": false,
+      "running": false,
+      "sdk_state": "exited",
+      "sdk_exit": 0
+    }
+  ],
+  "profile": "fixture",
+  "seed": 18,
+  "boss": 4,
+  "classes": [
+    0,
+    2,
+    5
+  ],
+  "ticks": 2379,
+  "scores": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "stage": "final",
+  "outcome": "victory",
+  "periods": [
+    780,
+    153,
+    780,
+    222,
+    120,
+    324
+  ],
+  "timing": {
+    "paced": false,
+    "play_ms": 8601,
+    "simulation_us": 225802,
+    "startup_ms": 5740
+  },
+  "network": [
+    {
+      "absent": 0,
+      "actions": 793,
+      "connections": 1,
+      "disconnects": 0,
+      "elapsed_us": 5313936,
+      "illegal": 0,
+      "invalid": 0,
+      "late": 0,
+      "max_us": 73733,
+      "p50_us": 2470,
+      "p95_us": 59349,
+      "p99_us": 69019,
+      "received_bytes": 33696,
+      "sent_bytes": 1774293,
+      "timeouts": 0
+    },
+    {
+      "absent": 0,
+      "actions": 793,
+      "connections": 1,
+      "disconnects": 0,
+      "elapsed_us": 4859180,
+      "illegal": 0,
+      "invalid": 0,
+      "late": 0,
+      "max_us": 284035,
+      "p50_us": 2468,
+      "p95_us": 48107,
+      "p99_us": 66844,
+      "received_bytes": 29901,
+      "sent_bytes": 1774579,
+      "timeouts": 0
+    },
+    {
+      "absent": 0,
+      "actions": 793,
+      "connections": 1,
+      "disconnects": 0,
+      "elapsed_us": 3233215,
+      "illegal": 0,
+      "invalid": 0,
+      "late": 0,
+      "max_us": 87688,
+      "p50_us": 2531,
+      "p95_us": 6820,
+      "p99_us": 50322,
+      "received_bytes": 25512,
+      "sent_bytes": 1774870,
+      "timeouts": 0
+    }
+  ],
+  "checksum": 3253671483,
+  "policies": [
+    {
+      "slot": 0,
+      "retries": 0,
+      "style": "crew",
+      "calls": 793,
+      "errors": 0,
+      "compute_us": 2304053,
+      "wall_ms": 9352
+    },
+    {
+      "slot": 1,
+      "retries": 0,
+      "style": "crew",
+      "calls": 793,
+      "errors": 0,
+      "compute_us": 1493560,
+      "wall_ms": 9499
+    },
+    {
+      "slot": 2,
+      "retries": 0,
+      "style": "crew",
+      "calls": 793,
+      "errors": 0,
+      "compute_us": 1240697,
+      "wall_ms": 9498
+    }
+  ],
+  "completed": {
+    "elapsed_ms": 14390,
+    "export_ms": 41,
+    "kind": "completed",
+    "replay_bytes": 12362,
+    "score": 1.0,
+    "ticks": 2379
+  },
+  "simulated_s": 79.3,
+  "sizes": {
+    "results.json": 3293,
+    "events.json": 34312,
+    "replay": 12362
+  },
+  "events_sha256": "c5d54e8c3a9ad2f6f09ec9f88abcce294dc97ded1f494b5957198630c186093f",
+  "replay_sha256": "a84f58d0fd371d0ce6dfad7f8b8311640182dc15a42b658688def93c2a907770",
+  "certification": {
+    "original_sha256": "2be1935da684ec30608a8af65bea8a1f31f95d6216a746d7fedf6de942431e81",
+    "replacement": "Local episode directory replaced with LOCAL_EPISODE",
+    "checks": {
+      "matriculate": "pass",
+      "source-resolves": "pass",
+      "images-reachable": "pass",
+      "fixture-conforms": "pass",
+      "smoke-episode": "pass",
+      "results-conform": "pass",
+      "replay-present": "pass",
+      "replay-loadable": "pass",
+      "players-run": "pass",
+      "supporting-roles": "pass"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+.work/
+.venv/
+node_modules/
+dist/
+target/
+build/
+references/
+__pycache__/
+.pytest_cache/
+.DS_Store
+*.log
+runs/
+.env*
+tmp/

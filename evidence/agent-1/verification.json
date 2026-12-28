@@ -1,0 +1,30 @@
+{
+  "rules": "ade5a19ec099c5cc3eb23483fe5280f37798488e093fda935b642599a36594c4",
+  "totals": {
+    "runs": 1,
+    "ticks": 50245,
+    "decisions": 16749,
+    "events": 9978,
+    "timeline": 38,
+    "seeks": 34,
+    "bytes": 522365
+  },
+  "verified": [
+    {
+      "index": 0,
+      "key": "agent-1",
+      "checksum": 4206732326,
+      "score": 1,
+      "outcome": "victory",
+      "seed": 453131673,
+      "ticks": 50245,
+      "decisions": 16749,
+      "events": 9978,
+      "timeline": 38,
+      "seeks": 34,
+      "bytes": 522365,
+      "sha256": "bb9059b7db70981d29f00e6034f59c59ae356bf21cb49aec5ab8799a38b5b49a",
+      "loadMs": 403.32
+    }
+  ]
+}

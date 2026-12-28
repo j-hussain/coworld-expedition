@@ -1,0 +1,4 @@
+# Only needed when editing source material fields or vegetation coverage.
+pillow==13.0.0
+numpy==2.5.5
+scipy==1.18.1

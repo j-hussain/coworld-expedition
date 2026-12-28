@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "boss": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "agent",
+        "compact",
+        "local",
+        "fixture"
+      ]
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "selection_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 90
+    },
+    "player_connect_timeout_seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 180,
+      "default": 180
+    }
+  },
+  "required": [
+    "players",
+    "tokens",
+    "classes",
+    "profile"
+  ],
+  "additionalProperties": false
+}

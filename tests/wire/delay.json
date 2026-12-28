@@ -1,0 +1,15 @@
+{
+  "purpose": "Additional local transport check against the completed drydock setup. Only the second pilot adds a transmission delay. Use the core study for policy comparisons.",
+  "jobs": [
+    {
+      "name": "delay",
+      "options": [
+        "--seed", "3850698365",
+        "--boss", "3",
+        "--classes", "520",
+        "--replace", "1=expedition-delay:local"
+      ],
+      "verify": true
+    }
+  ]
+}

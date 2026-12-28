@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Expedition · Field recordings</title>
+<style>
+:root{--paper:#eae6dc;--bronze:#eec78b;--ice:#b7d7d2;--fade:#abb1b0;--line:#31383a;--black:#111617;background:var(--black);color:var(--paper);font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,p,figure,ul{margin:0}
+a,button{color:inherit;font:inherit}
+a{color:var(--ice);text-underline-offset:.25em}
+a:hover,button:hover{color:white}
+button{border:0;background:transparent;padding:0;cursor:pointer}
+:is(button,a):focus-visible{outline:2px solid var(--bronze);outline-offset:5px}
+h1,h2,h3{font:400 1.75rem/1.08 ui-serif,Georgia,serif;letter-spacing:-.02em}
+h1{font-size:clamp(2.7rem,5.4vw,6rem);margin:.28em 0 .26em;letter-spacing:-.045em}
+h2{font-size:clamp(1.9rem,3vw,3.3rem)}
+h3{margin:1.8em 0 .7em;font-size:1.4rem;color:var(--ice)}
+small,.caps,.meta,nav a,.ordinal,.tag{font:500 .73rem/1.5 ui-monospace,"SF Mono",monospace;letter-spacing:.11em;text-transform:uppercase}
+small,.caps,.ordinal{color:var(--bronze)}
+.wrap{width:min(92%,1600px);margin:auto}
+header{padding:2rem 0 1.7rem;border-bottom:1px solid var(--line)}
+header>div:first-child,.top,.tools,.strip,.section,.actions{display:flex;align-items:center;gap:1.4rem}
+header>div:first-child,.tools,.strip,.section{justify-content:space-between}
+.brand{display:flex;gap:1em;align-items:center}
+.logo{width:22px;height:22px;border:1px solid var(--bronze);transform:rotate(45deg);display:grid;place-items:center}
+.logo:after{content:"";border:2px solid var(--bronze);height:7px;width:7px;border-radius:50%}
+.launch{text-decoration:none;border-bottom:1px solid;font-size:.88rem}
+.intro{display:grid;grid-template-columns:1fr minmax(280px,35%);align-items:end;column-gap:4vw}
+.intro p,.section p,footer p{font-size:.9375rem;max-width:62ch;color:var(--fade)}
+.intro p{margin-bottom:1.5rem}
+#feature{display:grid;grid-template-columns:minmax(0,2.22fr) minmax(235px,1fr);gap:3vw;align-items:center;margin:1.6rem auto 0}
+#feature .panel{max-width:27rem;padding-bottom:1rem}
+#feature h2{font-size:clamp(1.8rem,3.8vw,4rem);margin:.34em 0}
+#feature p{font-size:clamp(.9rem,1.1vw,1.1rem);color:#c1c6c5;margin:0 0 1.6rem}
+nav{display:flex;align-items:center;gap:clamp(1rem,3.5vw,4rem);position:sticky;top:0;z-index:2;background:#111617f5;border-bottom:1px solid var(--line);padding:1rem 0;overflow:auto;scrollbar-width:thin}
+nav a{text-decoration:none;white-space:nowrap;color:var(--fade)}
+nav a.selected{color:var(--bronze)}
+nav b{font-weight:400;opacity:.7}
+section{padding:clamp(2rem,4vw,4rem) 0 1rem;scroll-margin-top:3.5rem}
+section+section{margin-top:2rem;border-top:1px solid var(--line)}
+.section{align-items:baseline;margin:0 0 1.8rem}
+.section p{max-width:56ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.3rem 1.3rem}
+.gallery-shot{display:block;width:100%;text-align:left}
+.gallery-shot:hover .caption{color:var(--bronze)}
+.frame{display:block;position:relative;background:#1b2022;isolation:isolate}
+.frame::after{content:"";inset:0;position:absolute;border:1px solid #ede0c11c;pointer-events:none}
+.frame img{display:block;aspect-ratio:16/9;width:100%;height:auto}
+.gallery-shot:hover .frame::after{border-color:var(--bronze)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:.45rem;color:var(--fade);font-size:.65rem;letter-spacing:.064em;margin:.9rem 0 .3rem}
+.caption{display:block;font-weight:510;font-size:clamp(.94rem,1.1vw,1.1rem);line-height:1.4}
+.region .tag,.label{color:var(--bronze)}
+.tag{font-size:.68rem}
+.watch{display:inline-block;color:#181e1e;background:var(--bronze);font-size:.9rem;font-weight:600;padding:.72rem 1.05rem;text-decoration:none;white-space:nowrap}
+.watch:hover{color:black;background:#ffe0ad}
+footer{margin:4rem 0 2rem;padding:2rem 0 0;border-top:1px solid var(--line)}
+footer p{max-width:78ch;margin:.8em 0 1.6em}
+dialog{max-width:none;max-height:100dvh;width:100%;height:100%;border:0;padding:1.4rem 3vw;background:#090c0dfc;color:var(--paper)}
+dialog::backdrop{background:#090c0d}
+dialog[open]{display:grid;grid-template-rows:auto minmax(120px,1fr) auto auto;gap:1.05rem}
+body:has(dialog[open]){overflow:hidden}
+#full{width:100%;height:100%;min-height:0;object-fit:contain}
+.tools button{font-size:1.1rem;padding:.48rem .85rem;background:#222a2b;line-height:1.25}
+.tools button:hover{background:#2e3939}
+.tools .actions{gap:.55rem}
+#which{min-width:6rem;text-align:center}
+#subject{font:400 clamp(1.3rem,2.1vw,2rem)/1.25 ui-serif,Georgia,serif}
+#place{font-size:.82rem;letter-spacing:.012em;color:var(--fade)}
+#raw{white-space:nowrap;font-size:.9rem}
+#hint{color:var(--fade);font-size:.81rem;text-align:center}
+@media(max-width:940px){
+.grid{grid-template-columns:1fr 1fr}
+.section,.intro{display:block}
+.section p{margin-top:.65rem}
+h1{margin-top:.54em}
+#feature{grid-template-columns:1.8fr 1fr}
+#feature .panel{padding:0}
+#feature p{margin-bottom:1rem}
+.strip{flex-wrap:wrap;gap:.72rem}
+}
+@media(max-width:670px){
+#feature,.grid{display:block}
+#feature .panel{margin:1.2rem 0 .4rem}
+#feature h2{font-size:2.1rem}
+.grid .gallery-shot{margin:0 0 1.9rem}
+.meta{margin-top:.65rem}
+header{padding-top:1.35rem}
+.tools,.strip,.actions{gap:.7rem}
+.tools .actions{gap:.28rem}
+.tools button{padding:.4rem .64rem}
+#hint{display:none}
+.tools .caps{font-size:.62rem}
+#which{font-size:.68rem;min-width:4rem;letter-spacing:.01em}
+dialog[open]{gap:.65rem;padding-block:1rem;grid-template-rows:auto minmax(140px,1fr) auto}
+}
+@media(max-height:550px) and (orientation:landscape){
+dialog[open]{padding-block:.45rem;gap:.3rem;grid-template-rows:auto minmax(140px,1fr) auto}
+#hint,#place,#raw{display:none}
+.tools button,.watch{padding:.32rem .72rem}
+#subject{font-size:1.05rem}
+}
+</style>
+</head>
+<body id="top">
+<div class="wrap">
+<header>
+<div><span class="brand caps"><span class="logo" aria-hidden="true"></span> Expedition</span><a class="launch" id="start">Local launcher ↗</a></div>
+<div class="intro"><h1>Field recordings</h1><p>Three pilots cross a failing landscape. Open any frame to inspect the full image or follow the expedition in the local replay viewer.</p></div>
+<div id="feature">
+<button id="hero" class="gallery-shot" aria-label="Enlarge the drydock arrival"><span class="frame"><img src="screenshots/dock-arrival.jpg" width="1920" height="1080" alt="An airborne industrial fortress above the upper drydock"></span></button>
+<div class="panel">
+<small>Final approach &nbsp; / &nbsp; D</small>
+<h2>Upper drydock</h2>
+<p>At first, the crew can split its fire between the hull and two suspended batteries. Once the ship comes down, the shape of the fight changes.</p>
+<a class="watch" id="entry">Watch the arrival &nbsp; ↗</a>
+</div>
+</div>
+</header>
+<nav aria-label="Sections"></nav>
+<main></main>
+<noscript>Enable JavaScript to browse the frames. The full images are in the screenshots directory.</noscript>
+<footer><small id="summary"></small>
+<p>These are 1920 × 1080 screenshots from the game’s own replay viewer. Arrival shots use the five-second in-engine sequence. Every other shot retains the interface. Local replays require the launcher. Opening a frame restores the playhead and pilot. Movement, aspect ratio and camera smoothing can change the framing.</p>
+<a id="compare">Compare policy trials ↗</a> · <a href="#top">Back to the beginning ↑</a></footer>
+</div>
+<dialog aria-labelledby="subject">
+<div class="tools"><span id="group" class="caps"></span><div class="actions">
+<button id="prev" aria-label="Previous frame">←</button><span id="which" class="caps"></span>
+<button id="next" aria-label="Next frame">→</button><button id="close" aria-label="Close image">×</button></div></div>
+<img id="full" alt="">
+<div class="strip">
+<div><div id="subject" aria-live="polite"></div><div id="place"></div></div>
+<div class="actions"><a id="raw" target="_blank" rel="noopener">Original JPG ↗</a><a id="watch" class="watch" target="_blank" rel="noopener">Open replay &nbsp; ↗</a></div>
+</div>
+<p id="hint">Use the arrow keys to move through the images. Press Esc to close. In the replay, press Space to continue.</p>
+</dialog>
+<script>
+const records = /*RECORDS*/[]
+const $=id=>document.getElementById(id)
+const originURL=location.protocol==='file:'?'http://127.0.0.1:8077':location.origin
+$('start').href=originURL+'/'
+$('compare').href=location.protocol==='file:'?'studies/compare.html':'/study/'
+const hero=records.findIndex(r=>r.name==='dock-arrival')
+$('entry').href=originURL+'/?replay=/samples/sample-d&chapter=final'
+$('hero').onclick=()=>openShot(hero)
+const groups=[
+['Landscape','Crossing the four regions','Look for the installations that shape each route. The same ridges, channels, furnaces and bridges reappear across expeditions.',['Precipia','HEV-128B','Soots','Monuma']],
+['Storm','A rescue in the fields','The storm overtakes the second pilot. Nearly fourteen seconds after the shutdown, the first pilot completes a recall. The team survives the first night.',['Storm']],
+['Night','The night sites','Each region has three possible encounters. These six expeditions show all twelve. On the second night, the machines combine more attacks.',['Night']],
+['Final','Six final installations','For each encounter, compare the arrival, the first attack pattern and the change of configuration.',['A','B','C','D','E','F']],
+['Overhead','From above','The overhead camera cuts through machinery so you can follow moving hazards and the distance between the pilots.',['Tactical']]
+]
+const create=(node,kind,cls,text)=>{
+ const el=document.createElement(kind)
+ if(cls)el.className=cls
+ if(text!=null)el.textContent=text
+ node.append(el)
+ return el
+}
+const number=i=>String(i).padStart(2,'0')
+function clock(t){
+ const sec=Math.floor(t/30)
+ return number(Math.floor(sec/60))+':'+number(sec%60)
+}
+const nameStage={day1:'Day one',day2:'Day two',night1:'Night one',night2:'Night two',final:'Final'}
+function mark(r){
+ return r.clean?'Arrival':r.stage==='final'?'Phase '+r.phase:nameStage[r.stage]
+}
+const sections=[]
+const container = document.querySelector('main')
+for(const [key,heading,detail,categories] of groups){
+ const section=create(container,'section')
+ section.id=key.toLowerCase()
+ const label=create(section,'div','section')
+ create(label,'h2','',heading)
+ create(label,'p','',detail)
+ const anchor=create(document.querySelector('nav'),'a')
+ anchor.href='#'+section.id
+ anchor.textContent=key+' '
+ sections.push([section,anchor])
+ let size=0
+ for(const category of categories){
+  const items=records.filter(r=>r.group===category)
+  size+=items.length
+  if(categories.length>1)create(section,'h3','',key==='Final'?category+'  /  '+items[0].caption:category)
+  const grid=create(section,'div','grid')
+  for(const r of items){
+   const index=records.indexOf(r)
+   const card=create(grid,'button','gallery-shot')
+   const pic=create(create(card,'span','frame'),'img')
+   pic.loading='lazy'
+   pic.decoding='async'
+   pic.alt=''
+   pic.width=1920
+   pic.height=1080
+   pic.src='screenshots/'+r.name+'.jpg'
+   const meta=create(card,'span','meta')
+   create(meta,'span','tag label',number(index+1)+'  /  '+mark(r))
+   create(meta,'span','',key==='Night'?r.label:clock(r.at)+' +')
+   create(card,'span','caption',r.clean?r.label:r.caption)
+   card.onclick=()=>openShot(index)
+  }
+ }
+ create(anchor,'b','',number(size))
+}
+function navigate(){
+ const current=sections.filter(([s])=>s.getBoundingClientRect().top<innerHeight*.32).at(-1)??sections[0]
+ for(const pair of sections)pair[1].classList.toggle('selected',pair===current)
+}
+addEventListener('scroll',navigate,{passive:true})
+navigate()
+let live=0
+const popup=document.querySelector('dialog')
+function openShot(i){
+ live=(i+records.length)%records.length
+ const r=records[live]
+ $('which').textContent=number(live+1)+' / '+records.length
+ $('full').src='screenshots/'+r.name+'.jpg'
+ $('full').alt=r.caption
+ $('group').textContent=r.label+'  /  '+mark(r)
+ $('subject').textContent=r.caption
+ $('place').textContent=clock(r.at)+'   ·   Pilot 0'+(r.seat+1)+'    '+r.pilot+'   ·   Seed '+r.seed+'   ·   Tick '+r.tick
+ $('raw').href=$('full').src
+ $('watch').href=originURL+r.href
+ if(!popup.open)popup.showModal()
+}
+$('prev').onclick=()=>openShot(live-1)
+$('next').onclick=()=>openShot(live+1)
+$('close').onclick=()=>popup.close()
+popup.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  openShot(live+(e.key==='ArrowRight'?1:-1))
+ }
+})
+$('summary').textContent=records.length+' frames   ·   '+new Set(records.map(x=>x.take)).size+' recordings   ·   Local build'
+</script>
+</body></html>

@@ -1,0 +1,166 @@
+{
+  "distinct_minus_identical": {
+    "worlds": 24,
+    "draws": 5000,
+    "seed": 720449,
+    "win": {
+      "mean": 0.145833,
+      "interval": [
+        0.07639,
+        0.22222
+      ]
+    },
+    "score": {
+      "mean": 0.038056,
+      "interval": [
+        0.01983,
+        0.05772
+      ]
+    }
+  },
+  "identical": {
+    "games": 144,
+    "win": 110,
+    "final": 137,
+    "score": 0.948015
+  },
+  "distinct": {
+    "games": 144,
+    "win": 131,
+    "final": 143,
+    "score": 0.986072
+  },
+  "by_class": {
+    "0": {
+      "games": 24,
+      "win": 19,
+      "final": 24,
+      "score": 0.973762
+    },
+    "1": {
+      "games": 24,
+      "win": 13,
+      "final": 20,
+      "score": 0.870304
+    },
+    "2": {
+      "games": 24,
+      "win": 13,
+      "final": 23,
+      "score": 0.919563
+    },
+    "3": {
+      "games": 24,
+      "win": 19,
+      "final": 23,
+      "score": 0.951504
+    },
+    "4": {
+      "games": 24,
+      "win": 22,
+      "final": 23,
+      "score": 0.972958
+    },
+    "5": {
+      "games": 24,
+      "win": 24,
+      "final": 24,
+      "score": 1.0
+    }
+  },
+  "by_boss": {
+    "0": [
+      {
+        "games": 24,
+        "win": 23,
+        "final": 23,
+        "score": 0.977254
+      },
+      {
+        "games": 24,
+        "win": 24,
+        "final": 24,
+        "score": 1.0
+      }
+    ],
+    "1": [
+      {
+        "games": 24,
+        "win": 24,
+        "final": 24,
+        "score": 1.0
+      },
+      {
+        "games": 24,
+        "win": 24,
+        "final": 24,
+        "score": 1.0
+      }
+    ],
+    "2": [
+      {
+        "games": 24,
+        "win": 13,
+        "final": 21,
+        "score": 0.893713
+      },
+      {
+        "games": 24,
+        "win": 16,
+        "final": 24,
+        "score": 0.965767
+      }
+    ],
+    "3": [
+      {
+        "games": 24,
+        "win": 22,
+        "final": 23,
+        "score": 0.968587
+      },
+      {
+        "games": 24,
+        "win": 23,
+        "final": 23,
+        "score": 0.977804
+      }
+    ],
+    "4": [
+      {
+        "games": 24,
+        "win": 19,
+        "final": 23,
+        "score": 0.962358
+      },
+      {
+        "games": 24,
+        "win": 24,
+        "final": 24,
+        "score": 1.0
+      }
+    ],
+    "5": [
+      {
+        "games": 24,
+        "win": 9,
+        "final": 23,
+        "score": 0.886179
+      },
+      {
+        "games": 24,
+        "win": 20,
+        "final": 24,
+        "score": 0.972858
+      }
+    ]
+  },
+  "network": {
+    "absent": 0,
+    "actions": 14330339,
+    "disconnects": 0,
+    "timeouts": 13,
+    "late": 13,
+    "invalid": 0,
+    "illegal": 0
+  }
+}

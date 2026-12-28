@@ -1,0 +1,798 @@
+{
+  "sdk": "0.1.69",
+  "manifest_sha256": "1eff50e3797b3468f010b11a003834ac7be60a4ed6dc1d088f46d3857d52b9a6",
+  "source_inputs": {
+    "Dockerfile": "f451196ae46c3cc369081fe0a0e9967b003f5e92eef404c1292d0dd5fff33d3a",
+    "policies/Dockerfile": "a1704de5df42aaa08a458c59d629da24c049065973348b3b97541cea61a2874c",
+    "compose.yaml": "e6fd241a6257756da34fcfc8230fe973e28ad8bcf6c989f659a4394185eef016",
+    "coworld_manifest_template.json": "3eb621018c399720053a4dd9f8f7896cd029f709c70c6cceac2cfb724b43cca8",
+    "Cargo.lock": "40d7f5d993cdad4171e01f9922300d95bdcfe06367a43002c82c9bc2e1c61883",
+    "package-lock.json": "1fbae13bde2e26b840d721af1112635b39b4b5748364fe022f4e7c8d16ecdf8b"
+  },
+  "game": {
+    "tag": "expedition-game:coworld-3337defe5ef1",
+    "image_id": "sha256:3337defe5ef1bed174a6d3a230b4075e66768dc6db387d1ba72d4803c8841b7d",
+    "platform": "linux/amd64",
+    "inspect_size": 21851438,
+    "layers": [
+      "sha256:fdc5834cb53a4bde074c41b5baf85f9d5cece29df379fecafea8c396ba8c29d9",
+      "sha256:d7702ae8669178327f1c88dfbdd3cf8068ad9e959315f8c070c441d8e7715c27",
+      "sha256:4d11e963f0838d9bedddc129d6bb70495ede17c722ec6f657a7c6649d458a6c9",
+      "sha256:0ba4ae2dd842962e7f8a31316f6f671321ff78c2fbc337ab84ded7a586e7edd6",
+      "sha256:20d1e32881064951672474faf4567d26865a10843762344bdb7c75908bf2cb67",
+      "sha256:bf222a3da662e08d93d15e0bdff4a9b13d9fe4e124976264ba9bdd5ddbc29157",
+      "sha256:610634473b6fe7fb3f0cccd2924bf0b283aa13724f56fb5111b3ef25edd73422"
+    ],
+    "alpine_name_version_source_license": [
+      [
+        "alpine-baselayout",
+        "3.7.0-r0",
+        "alpine-baselayout",
+        "GPL-2.0-only"
+      ],
+      [
+        "alpine-baselayout-data",
+        "3.7.0-r0",
+        "alpine-baselayout",
+        "GPL-2.0-only"
+      ],
+      [
+        "alpine-keys",
+        "2.5-r0",
+        "alpine-keys",
+        "MIT"
+      ],
+      [
+        "alpine-release",
+        "3.22.8-r0",
+        "alpine-base",
+        "MIT"
+      ],
+      [
+        "apk-tools",
+        "2.14.13-r0",
+        "apk-tools",
+        "GPL-2.0-only"
+      ],
+      [
+        "brotli-libs",
+        "1.1.1-r0",
+        "brotli",
+        "MIT"
+      ],
+      [
+        "busybox",
+        "1.37.0-r20",
+        "busybox",
+        "GPL-2.0-only"
+      ],
+      [
+        "busybox-binsh",
+        "1.37.0-r20",
+        "busybox",
+        "GPL-2.0-only"
+      ],
+      [
+        "c-ares",
+        "1.34.9-r0",
+        "c-ares",
+        "MIT"
+      ],
+      [
+        "ca-certificates",
+        "20261020-r0",
+        "ca-certificates",
+        "MPL-2.0 AND MIT"
+      ],
+      [
+        "ca-certificates-bundle",
+        "20261020-r0",
+        "ca-certificates",
+        "MPL-2.0 AND MIT"
+      ],
+      [
+        "curl",
+        "8.14.1-r4",
+        "curl",
+        "curl"
+      ],
+      [
+        "libapk2",
+        "2.14.13-r0",
+        "apk-tools",
+        "GPL-2.0-only"
+      ],
+      [
+        "libcrypto3",
+        "3.5.9-r0",
+        "openssl",
+        "Apache-2.0"
+      ],
+      [
+        "libcurl",
+        "8.14.1-r4",
+        "curl",
+        "curl"
+      ],
+      [
+        "libidn2",
+        "2.3.7-r0",
+        "libidn2",
+        "GPL-2.0-or-later OR LGPL-3.0-or-later"
+      ],
+      [
+        "libpsl",
+        "0.21.5-r3",
+        "libpsl",
+        "MIT"
+      ],
+      [
+        "libssl3",
+        "3.5.9-r0",
+        "openssl",
+        "Apache-2.0"
+      ],
+      [
+        "libunistring",
+        "1.3-r0",
+        "libunistring",
+        "GPL-2.0-or-later OR LGPL-3.0-or-later"
+      ],
+      [
+        "musl",
+        "1.2.5-r13",
+        "musl",
+        "MIT"
+      ],
+      [
+        "musl-utils",
+        "1.2.5-r13",
+        "musl",
+        "MIT AND BSD-2-Clause AND GPL-2.0-or-later"
+      ],
+      [
+        "nghttp2-libs",
+        "1.69.0-r0",
+        "nghttp2",
+        "MIT"
+      ],
+      [
+        "scanelf",
+        "1.3.8-r1",
+        "pax-utils",
+        "GPL-2.0-only"
+      ],
+      [
+        "ssl_client",
+        "1.37.0-r20",
+        "busybox",
+        "GPL-2.0-only"
+      ],
+      [
+        "zlib",
+        "1.3.2-r1",
+        "zlib",
+        "Zlib"
+      ],
+      [
+        "zstd-libs",
+        "1.6.0-r1",
+        "zstd",
+        "BSD-3-Clause OR GPL-2.0-or-later"
+      ]
+    ],
+    "checked_gzip": [
+      "build/client/assets/index-C4ZvYEYC.js.gz",
+      "build/client/assets/index-yFuO4nzo.css.gz",
+      "build/client/assets/machinery-Cu5oS4Hx.js.gz",
+      "build/client/assets/relief.bin.gz",
+      "build/client/assets/three-CkVKofKb.js.gz",
+      "build/client/elevation.bin.gz",
+      "build/client/rules.wasm.gz"
+    ],
+    "opt_game_sha256": {
+      "build/client/assets/clouds.webp": "d000c2a6dbb8aee380dd29c7901cf0b1c9aa5c57bc7139b768c92e806cef73f0",
+      "build/client/assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2": "8197bf53615ddc8c423f444c7f0eec63b7fa0ba093fcfbec60dfdd28429b0fc8",
+      "build/client/assets/cormorant-garamond-latin-500-normal-zIXX3Q-H.woff": "314ee3edd5ddcdef5cf2374c1126b8be9f7f1ebd6c5c66a23c237f3b836a3ec1",
+      "build/client/assets/cormorant-garamond-latin-600-normal-2CBVLo0M.woff": "6d837ba78b1d06e83248201bfc5de93b6e1c67aed36820021cff3db9602542c8",
+      "build/client/assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2": "ae062b6d5ae308e7edf61b28b07b9984bbb6e961b1f34d9b2c2f4389c33f21ea",
+      "build/client/assets/fronds.png": "4632231028bb6fac2328cd5a175cb2a7b07265bbaf19ac75a6e5e0cd83f0a60f",
+      "build/client/assets/ibm-plex-mono-latin-500-normal-DCk7SIos.woff2": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+      "build/client/assets/ibm-plex-mono-latin-500-normal-DRBRHyJt.woff": "5a90daec44ba4c0fe4577115fcfcd480a4fee8c9f19945db8fca7d11217d9ce6",
+      "build/client/assets/index-C4ZvYEYC.js": "133342cd5259666e3d518eaae525bce4ac70fc7e5e213d5b80caee804e1e436e",
+      "build/client/assets/index-yFuO4nzo.css": "54d6537847264cddc5153e7faf2beeaa689538120f027ab591e1af90aec678c4",
+      "build/client/assets/machinery-Cu5oS4Hx.js": "86e3968b7d26d1f3ee9f59b0ce91014edd1176cb04131b54a4ccb863905d8ba5",
+      "build/client/assets/manrope-latin-500-normal-D1DvzhCK.woff": "1232e308e6a045f93ec4f6226e1591caf5a0283e120b573e6c1c6b0b2a859752",
+      "build/client/assets/manrope-latin-500-normal-oWi-1Cqs.woff2": "cd98ce1a554099df550ee3dc19f2919b405c3257c378b9787fd8fd99829f2ab5",
+      "build/client/assets/manrope-latin-700-normal-CFx_F9Gr.woff": "ebf46f8ad3e7697bc5249c1ab2904c2b5eeb5c422e5f65c4454eaf7b4b4f8d86",
+      "build/client/assets/manrope-latin-700-normal-Dm28137k.woff2": "37385e2895792faf23d0554ef420b2cd06dd043cb455bf63462e292bcd2eac54",
+      "build/client/assets/oxide.webp": "ab97c8b37b9b7701aee7a2358b7235c52db6a60afbc86e2f26b42bb0d5021cc4",
+      "build/client/assets/plates.bin": "fa14ad744b1542deb793ab1a9a3db4864c0a97a6bbfc71d4a825fea321d4b599",
+      "build/client/assets/relief.bin": "858da7b43141cbfc9375eaec776fb884ebefde1a1647d660628324e5c3178dc8",
+      "build/client/assets/scree.webp": "fb93543033bd9f758f82c39feefd7892a4497c999251e74236c8da939f232a88",
+      "build/client/assets/sediment.bin": "d1b719d6876f86b03b593fa03ae322c1a21026bff910294323453cad59b5f0fb",
+      "build/client/assets/shells.bin": "3a5b6b285922b516975ecd265bb20e1cf5a1979a494a74bac6f6a5e4e9ae3fb6",
+      "build/client/assets/skylight.bin": "9c71cd36be4681836413fcc8eba089bc7162df5156a73f752e3226b7d0fd5cca",
+      "build/client/assets/three-CkVKofKb.js": "6450986c8b29f19d28bfafde27be3d6e1e5e161f68621e453d6fedd091620a70",
+      "build/client/elevation.bin": "190f74a6449d7b5237ab254c3e5f9fc5d5f4f16d3cbad2a622664b52b32e2583",
+      "build/client/index.html": "e5dba4698f21e837784c9cb21ba5b0f33f7153d8c48bd3ad832ed1af9e53921c",
+      "build/client/licenses/client.txt": "b0f00a074e02541d264d10fb06db96b6257a4df9f47f73c6249ee22933beb852",
+      "build/client/licenses/rust-1.90.0.txt": "efb6677ee04b94800e35cd31990f4937c2cbff569f52009461c339e5cee1eee3",
+      "build/client/rules.wasm": "ade5a19ec099c5cc3eb23483fe5280f37798488e093fda935b642599a36594c4",
+      "expedition": "e3f243ff1024f42de4ec4e916d858d37e642f92696e4b65ebd13e52c7a576747",
+      "notices/musl-1.2.3.txt": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "notices/server.txt": "754ec6cd35b3a983e22b745baa23297db212a6367b7145117b7a04ac514ce183"
+    }
+  },
+  "pilot": {
+    "tag": "expedition-policy:coworld-dfd2ed4ed3a8",
+    "image_id": "sha256:dfd2ed4ed3a891a45ec7c10acac515d20bcaaefab356301f72cf13484b71cc65",
+    "platform": "linux/amd64",
+    "inspect_size": 45333737,
+    "layers": [
+      "sha256:5b11032656790007429937b1b817bd11c005fbae30d9dc7733e7fadbe47c8f92",
+      "sha256:b6acbce72696d172637ac57a33944636932e891e6893a5e57b39112403c611a9",
+      "sha256:73d1522365e9043532eca237c2fb0a75517baf98522504b948000c2766400eb5",
+      "sha256:457314a949a5d884fa2e812da4471eae05455cec6119a15dce8b2bfe2e44b451",
+      "sha256:86eec09c0da8846f33fedd716df2bc9db0722a789e34cda7744d3da4b9cbea14",
+      "sha256:65eaa1619d66cec659e6bacdaca4be407a12140532fc2b4453ba19eb1e5bcf60",
+      "sha256:fd5fc52802af0aa244a6c2238b1c34e94edf0d83e9ddc3fcbcc6bc7267b1ad27",
+      "sha256:57b1c6ce5dcec6e3295609c253779c3a761c48f55897b18a35a12f192ed89229",
+      "sha256:84a3868a2e3da58931cb2d504e7a2bb7fc4c2279122338bd406e6c0b84e6fcff"
+    ],
+    "python": "3.12.16",
+    "python_license": "/usr/local/lib/python3.12/LICENSE.txt",
+    "python_packages": {
+      "websockets": {
+        "version": "15.0.1",
+        "license": "BSD-3-Clause",
+        "files": [
+          "/usr/local/lib/python3.12/site-packages/websockets-15.0.1.dist-info/LICENSE"
+        ]
+      },
+      "orjson": {
+        "version": "3.11.5",
+        "license": "Apache-2.0 OR MIT",
+        "files": [
+          "/usr/local/lib/python3.12/site-packages/orjson-3.11.5.dist-info/licenses/LICENSE-APACHE",
+          "/usr/local/lib/python3.12/site-packages/orjson-3.11.5.dist-info/licenses/LICENSE-MIT"
+        ]
+      }
+    },
+    "debian_name_source_version_copyright": [
+      [
+        "adduser",
+        "adduser",
+        "3.152",
+        "/usr/share/doc/adduser/copyright"
+      ],
+      [
+        "apt",
+        "apt",
+        "3.0.4",
+        "/usr/share/doc/apt/copyright"
+      ],
+      [
+        "base-files",
+        "base-files",
+        "13.8+deb13u8",
+        "/usr/share/doc/base-files/copyright"
+      ],
+      [
+        "base-passwd",
+        "base-passwd",
+        "3.6.7",
+        "/usr/share/doc/base-passwd/copyright"
+      ],
+      [
+        "bash",
+        "bash",
+        "5.2.37-2+b10",
+        "/usr/share/doc/bash/copyright"
+      ],
+      [
+        "bsdutils",
+        "util-linux",
+        "1:2.41.5-0+deb13u1",
+        "/usr/share/doc/bsdutils/copyright"
+      ],
+      [
+        "ca-certificates",
+        "ca-certificates",
+        "20250419+deb13u1",
+        "/usr/share/doc/ca-certificates/copyright"
+      ],
+      [
+        "coreutils",
+        "coreutils",
+        "9.7-3",
+        "/usr/share/doc/coreutils/copyright"
+      ],
+      [
+        "dash",
+        "dash",
+        "0.5.12-12",
+        "/usr/share/doc/dash/copyright"
+      ],
+      [
+        "debconf",
+        "debconf",
+        "1.5.91",
+        "/usr/share/doc/debconf/copyright"
+      ],
+      [
+        "debian-archive-keyring",
+        "debian-archive-keyring",
+        "2025.1",
+        "/usr/share/doc/debian-archive-keyring/copyright"
+      ],
+      [
+        "debianutils",
+        "debianutils",
+        "5.23.2",
+        "/usr/share/doc/debianutils/copyright"
+      ],
+      [
+        "diffutils",
+        "diffutils",
+        "1:3.10-4",
+        "/usr/share/doc/diffutils/copyright"
+      ],
+      [
+        "dpkg",
+        "dpkg",
+        "1.22.22",
+        "/usr/share/doc/dpkg/copyright"
+      ],
+      [
+        "findutils",
+        "findutils",
+        "4.10.0-3",
+        "/usr/share/doc/findutils/copyright"
+      ],
+      [
+        "gcc-14-base:amd64",
+        "gcc-14",
+        "14.2.0-19",
+        "/usr/share/doc/gcc-14-base/copyright"
+      ],
+      [
+        "grep",
+        "grep",
+        "3.11-4",
+        "/usr/share/doc/grep/copyright"
+      ],
+      [
+        "gzip",
+        "gzip",
+        "1.13-1+deb13u1",
+        "/usr/share/doc/gzip/copyright"
+      ],
+      [
+        "hostname",
+        "hostname",
+        "3.25",
+        "/usr/share/doc/hostname/copyright"
+      ],
+      [
+        "init-system-helpers",
+        "init-system-helpers",
+        "1.69~deb13u1",
+        "/usr/share/doc/init-system-helpers/copyright"
+      ],
+      [
+        "libacl1:amd64",
+        "acl",
+        "2.3.2-2+b1",
+        "/usr/share/doc/libacl1/copyright"
+      ],
+      [
+        "libapt-pkg7.0:amd64",
+        "apt",
+        "3.0.4",
+        "/usr/share/doc/libapt-pkg7.0/copyright"
+      ],
+      [
+        "libattr1:amd64",
+        "attr",
+        "1:2.5.2-3",
+        "/usr/share/doc/libattr1/copyright"
+      ],
+      [
+        "libaudit-common",
+        "audit",
+        "1:4.0.2-2+deb13u1",
+        "/usr/share/doc/libaudit-common/copyright"
+      ],
+      [
+        "libaudit1:amd64",
+        "audit",
+        "1:4.0.2-2+deb13u1",
+        "/usr/share/doc/libaudit1/copyright"
+      ],
+      [
+        "libblkid1:amd64",
+        "util-linux",
+        "2.41.5-0+deb13u1",
+        "/usr/share/doc/libblkid1/copyright"
+      ],
+      [
+        "libbsd0:amd64",
+        "libbsd",
+        "0.12.2-2",
+        "/usr/share/doc/libbsd0/copyright"
+      ],
+      [
+        "libbz2-1.0:amd64",
+        "bzip2",
+        "1.0.8-6",
+        "/usr/share/doc/libbz2-1.0/copyright"
+      ],
+      [
+        "libc-bin",
+        "glibc",
+        "2.41-12+deb13u6",
+        "/usr/share/doc/libc-bin/copyright"
+      ],
+      [
+        "libc6:amd64",
+        "glibc",
+        "2.41-12+deb13u6",
+        "/usr/share/doc/libc6/copyright"
+      ],
+      [
+        "libcap-ng0:amd64",
+        "libcap-ng",
+        "0.8.5-4+b1",
+        "/usr/share/doc/libcap-ng0/copyright"
+      ],
+      [
+        "libcap2:amd64",
+        "libcap2",
+        "1:2.75-10+deb13u1+b3",
+        "/usr/share/doc/libcap2/copyright"
+      ],
+      [
+        "libcrypt1:amd64",
+        "libxcrypt",
+        "1:4.4.38-1",
+        "/usr/share/doc/libcrypt1/copyright"
+      ],
+      [
+        "libdb5.3t64:amd64",
+        "db5.3",
+        "5.3.28+dfsg2-9",
+        "/usr/share/doc/libdb5.3t64/copyright"
+      ],
+      [
+        "libdebconfclient0:amd64",
+        "cdebconf",
+        "0.280",
+        "/usr/share/doc/libdebconfclient0/copyright"
+      ],
+      [
+        "libffi8:amd64",
+        "libffi",
+        "3.4.8-2",
+        "/usr/share/doc/libffi8/copyright"
+      ],
+      [
+        "libgcc-s1:amd64",
+        "gcc-14",
+        "14.2.0-19",
+        "/usr/share/doc/libgcc-s1/copyright"
+      ],
+      [
+        "libgdbm6t64:amd64",
+        "gdbm",
+        "1.24-2",
+        "/usr/share/doc/libgdbm6t64/copyright"
+      ],
+      [
+        "libgmp10:amd64",
+        "gmp",
+        "2:6.3.0+dfsg-3",
+        "/usr/share/doc/libgmp10/copyright"
+      ],
+      [
+        "libhogweed6t64:amd64",
+        "nettle",
+        "3.10.1-1",
+        "/usr/share/doc/libhogweed6t64/copyright"
+      ],
+      [
+        "liblastlog2-2:amd64",
+        "util-linux",
+        "2.41.5-0+deb13u1",
+        "/usr/share/doc/liblastlog2-2/copyright"
+      ],
+      [
+        "liblz4-1:amd64",
+        "lz4",
+        "1.10.0-4",
+        "/usr/share/doc/liblz4-1/copyright"
+      ],
+      [
+        "liblzma5:amd64",
+        "xz-utils",
+        "5.8.1-1+deb13u2",
+        "/usr/share/doc/liblzma5/copyright"
+      ],
+      [
+        "libmd0:amd64",
+        "libmd",
+        "1.1.0-2+b1",
+        "/usr/share/doc/libmd0/copyright"
+      ],
+      [
+        "libmount1:amd64",
+        "util-linux",
+        "2.41.5-0+deb13u1",
+        "/usr/share/doc/libmount1/copyright"
+      ],
+      [
+        "libncursesw6:amd64",
+        "ncurses",
+        "6.5+20250216-2",
+        "/usr/share/doc/libncursesw6/copyright"
+      ],
+      [
+        "libnettle8t64:amd64",
+        "nettle",
+        "3.10.1-1",
+        "/usr/share/doc/libnettle8t64/copyright"
+      ],
+      [
+        "libpam-modules-bin",
+        "pam",
+        "1.7.0-5",
+        "/usr/share/doc/libpam-modules-bin/copyright"
+      ],
+      [
+        "libpam-modules:amd64",
+        "pam",
+        "1.7.0-5",
+        "/usr/share/doc/libpam-modules/copyright"
+      ],
+      [
+        "libpam-runtime",
+        "pam",
+        "1.7.0-5",
+        "/usr/share/doc/libpam-runtime/copyright"
+      ],
+      [
+        "libpam0g:amd64",
+        "pam",
+        "1.7.0-5",
+        "/usr/share/doc/libpam0g/copyright"
+      ],
+      [
+        "libpcre2-8-0:amd64",
+        "pcre2",
+        "10.46-1~deb13u3",
+        "/usr/share/doc/libpcre2-8-0/copyright"
+      ],
+      [
+        "libreadline8t64:amd64",
+        "readline",
+        "8.2-6",
+        "/usr/share/doc/libreadline8t64/copyright"
+      ],
+      [
+        "libseccomp2:amd64",
+        "libseccomp",
+        "2.6.0-2",
+        "/usr/share/doc/libseccomp2/copyright"
+      ],
+      [
+        "libselinux1:amd64",
+        "libselinux",
+        "3.8.1-1",
+        "/usr/share/doc/libselinux1/copyright"
+      ],
+      [
+        "libsemanage-common",
+        "libsemanage",
+        "3.8.1-1",
+        "/usr/share/doc/libsemanage-common/copyright"
+      ],
+      [
+        "libsemanage2:amd64",
+        "libsemanage",
+        "3.8.1-1",
+        "/usr/share/doc/libsemanage2/copyright"
+      ],
+      [
+        "libsepol2:amd64",
+        "libsepol",
+        "3.8.1-1",
+        "/usr/share/doc/libsepol2/copyright"
+      ],
+      [
+        "libsmartcols1:amd64",
+        "util-linux",
+        "2.41.5-0+deb13u1",
+        "/usr/share/doc/libsmartcols1/copyright"
+      ],
+      [
+        "libsqlite3-0:amd64",
+        "sqlite3",
+        "3.46.1-7+deb13u2",
+        "/usr/share/doc/libsqlite3-0/copyright"
+      ],
+      [
+        "libssl3t64:amd64",
+        "openssl",
+        "3.5.10-1~deb13u1",
+        "/usr/share/doc/libssl3t64/copyright"
+      ],
+      [
+        "libstdc++6:amd64",
+        "gcc-14",
+        "14.2.0-19",
+        "/usr/share/doc/libstdc++6/copyright"
+      ],
+      [
+        "libsystemd0:amd64",
+        "systemd",
+        "257.13-1~deb13u1",
+        "/usr/share/doc/libsystemd0/copyright"
+      ],
+      [
+        "libtinfo6:amd64",
+        "ncurses",
+        "6.5+20250216-2",
+        "/usr/share/doc/libtinfo6/copyright"
+      ],
+      [
+        "libudev1:amd64",
+        "systemd",
+        "257.13-1~deb13u1",
+        "/usr/share/doc/libudev1/copyright"
+      ],
+      [
+        "libuuid1:amd64",
+        "util-linux",
+        "2.41.5-0+deb13u1",
+        "/usr/share/doc/libuuid1/copyright"
+      ],
+      [
+        "libxxhash0:amd64",
+        "xxhash",
+        "0.8.3-2",
+        "/usr/share/doc/libxxhash0/copyright"
+      ],
+      [
+        "libzstd1:amd64",
+        "libzstd",
+        "1.5.7+dfsg-1+deb13u1",
+        "/usr/share/doc/libzstd1/copyright"
+      ],
+      [
+        "login",
+        "util-linux",
+        "1:4.16.0-2+really2.41.5-0+deb13u1",
+        "/usr/share/doc/login/copyright"
+      ],
+      [
+        "login.defs",
+        "shadow",
+        "1:4.17.5-0+deb13u1",
+        "/usr/share/doc/login.defs/copyright"
+      ],
+      [
+        "mawk",
+        "mawk",
+        "1.3.4.20250131-1",
+        "/usr/share/doc/mawk/copyright"
+      ],
+      [
+        "mount",
+        "util-linux",
+        "2.41.5-0+deb13u1",
+        "/usr/share/doc/mount/copyright"
+      ],
+      [
+        "ncurses-base",
+        "ncurses",
+        "6.5+20250216-2",
+        "/usr/share/doc/ncurses-base/copyright"
+      ],
+      [
+        "ncurses-bin",
+        "ncurses",
+        "6.5+20250216-2",
+        "/usr/share/doc/ncurses-bin/copyright"
+      ],
+      [
+        "netbase",
+        "netbase",
+        "6.5",
+        "/usr/share/doc/netbase/copyright"
+      ],
+      [
+        "openssl",
+        "openssl",
+        "3.5.10-1~deb13u1",
+        "/usr/share/doc/openssl/copyright"
+      ],
+      [
+        "openssl-provider-legacy",
+        "openssl",
+        "3.5.10-1~deb13u1",
+        "/usr/share/doc/openssl-provider-legacy/copyright"
+      ],
+      [
+        "passwd",
+        "shadow",
+        "1:4.17.5-0+deb13u1",
+        "/usr/share/doc/passwd/copyright"
+      ],
+      [
+        "perl-base",
+        "perl",
+        "5.40.1-6+deb13u1",
+        "/usr/share/doc/perl-base/copyright"
+      ],
+      [
+        "readline-common",
+        "readline",
+        "8.2-6",
+        "/usr/share/doc/readline-common/copyright"
+      ],
+      [
+        "sed",
+        "sed",
+        "4.9-2+deb13u1",
+        "/usr/share/doc/sed/copyright"
+      ],
+      [
+        "sqv",
+        "rust-sequoia-sqv",
+        "1.3.0-3+b2",
+        "/usr/share/doc/sqv/copyright"
+      ],
+      [
+        "sysvinit-utils",
+        "sysvinit",
+        "3.14-4",
+        "/usr/share/doc/sysvinit-utils/copyright"
+      ],
+      [
+        "tar",
+        "tar",
+        "1.35+dfsg-3.1",
+        "/usr/share/doc/tar/copyright"
+      ],
+      [
+        "tzdata",
+        "tzdata",
+        "2026f-0+deb13u1",
+        "/usr/share/doc/tzdata/copyright"
+      ],
+      [
+        "util-linux",
+        "util-linux",
+        "2.41.5-0+deb13u1",
+        "/usr/share/doc/util-linux/copyright"
+      ],
+      [
+        "zlib1g:amd64",
+        "zlib",
+        "1:1.3.dfsg+really1.3.1-1+deb13u1",
+        "/usr/share/doc/zlib1g/copyright"
+      ]
+    ],
+    "policy_sha256": {
+      "geometry.py": "e9f5d06a3ddfe7f1b9e828b7e875b36eb4989299aebbef09055c5b4c2d318e1a",
+      "minimal.py": "c8f3d6136353acdd4b985e41498efde3ab069aa43555f7c8b644086471bba0b2",
+      "strategy.py": "59b44d8a63e262462850ec63f28f37dcccbf61bfb82c8e9de8ee673ff1104fee",
+      "loadout.py": "63856c492159d4815fdad444a17e1b2575b377a1e438b354752c6e08b09b4832",
+      "logistics.py": "08113ad52c9faa8270f57a756205c2d160d75c88a5e774ddb05ff02ec607ffc2",
+      "routes.py": "d0b5f892ba573dbd492b44b7697c5bda50f013b141c68d61c9655cdf5695059f",
+      "combat.py": "1bbed42869e270784878e8499d94d3f80eec1e98d328f86776a06dde84856f26",
+      "client.py": "bad0d25fc7dfb95f366c57be670700f7caafdd1cf43e13ac1320402399f78311",
+      "requirements.txt": "b13c12c5fc54a3c62c708b13a265b019c6e2f26e4fa24be5917ff2ed2815e10c"
+    }
+  }
+}

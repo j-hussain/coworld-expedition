@@ -1,0 +1,442 @@
+.pack .sheet {
+  width: min(65rem, 95vw);
+  padding: 1.96rem 2.18rem 1.42rem;
+  background:
+    radial-gradient(ellipse at 8% 0, #22353c88, transparent 67%),
+    linear-gradient(130deg, #111c20fc, #080f15fc);
+}
+.inventory-title,
+.inventory-title .goal,
+.kit-legend,
+.manifest-head,
+.device-row,
+.device {
+  display: flex;
+  align-items: center;
+}
+.inventory-title {
+  justify-content: space-between;
+  gap: 1rem;
+  padding-right: 2.1rem;
+}
+.inventory-title h2 {
+  margin: 0.29rem 0 0.22rem;
+  font-size: 2.43rem;
+  line-height: 1.16;
+}
+.inventory-title .goal {
+  gap: 0.76rem;
+}
+.inventory-title .goal .mark {
+  width: 2.61rem;
+  height: 2.61rem;
+  flex-shrink: 0;
+  color: var(--tune);
+}
+.inventory-title .goal small {
+  display: block;
+  font-size: 0.83rem;
+}
+.inventory-title .goal strong {
+  font-size: 0.78rem;
+  color: var(--tune);
+  text-transform: uppercase;
+  font-family: var(--mono);
+  line-height: 1.43;
+  letter-spacing: 0.06em;
+}
+.inventory-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.44rem;
+  margin: 1.17rem 0;
+}
+.rack-type {
+  font-size: 0.71rem;
+  margin: 0.2rem 0 0.69rem;
+}
+.rack {
+  border-top: 1px solid color-mix(in srgb, var(--member), transparent 35%);
+  padding: 0.24rem 0.89rem 0.52rem;
+  background: #070f14a1;
+}
+.partner-rack + .partner-rack {
+  margin-top: 0.89rem;
+}
+.pending {
+  color: #f8cc74;
+  font-size: 0.8rem;
+  padding: 0.51rem 0.34rem;
+  border-top: 1px solid var(--line);
+}
+.manifest-head {
+  color: var(--member);
+  gap: 0.63rem;
+  line-height: 1.45;
+  padding: 0.61rem 0.12rem;
+}
+.manifest-head .mark {
+  width: 2.3rem;
+  height: 2.3rem;
+  flex-shrink: 0;
+}
+.manifest-head > div {
+  min-width: 0;
+}
+.manifest-head > div:last-child {
+  margin-left: auto;
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 53%;
+}
+.manifest-head strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.94rem;
+}
+.manifest-head span {
+  display: block;
+  font-size: 0.75rem;
+  color: #d4d7d2;
+}
+.manifest-head span.frequency {
+  color: var(--tune);
+  text-transform: uppercase;
+  font: 500 0.74rem/1.65 var(--mono);
+}
+.manifest-head span.near {
+  color: var(--aqua);
+}
+.manifest-head b {
+  font-weight: 500;
+}
+.device-row {
+  gap: 0.48rem;
+  border-top: 1px solid #dbd3c12b;
+  padding: 0.52rem 0;
+}
+.device {
+  gap: 0.78rem;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  justify-content: flex-start;
+}
+.device[aria-pressed='true'] {
+  background: #edbb6512;
+  outline: 1px solid #edbb6569;
+}
+.device:enabled:hover {
+  background: #c8dbff16;
+}
+.device strong {
+  font-size: 0.85rem;
+  line-height: 1.34;
+}
+.device em {
+  font: 500 0.68rem/1 var(--mono);
+  color: var(--alloy, var(--gold));
+  padding-left: 0.51rem;
+  text-transform: uppercase;
+}
+.device small {
+  font-size: 0.753rem;
+  line-height: 1.43;
+  color: #c6cccc;
+  display: block;
+  margin-top: 0.09rem;
+}
+.module-symbol,
+.device > .mark {
+  flex-shrink: 0;
+  color: var(--alloy, var(--aqua));
+  width: 2.22rem;
+  height: 2.22rem;
+  padding: 0.31rem;
+  border: 1px solid color-mix(in srgb, currentColor, transparent 65%);
+  background: linear-gradient(136deg, #eeddc315, transparent);
+}
+#offer .module-symbol,
+.gear-offer .module-symbol {
+  width: 1.87rem;
+  height: 1.87rem;
+  padding: 0.16rem;
+}
+.pass-item {
+  font: 500 0.73rem/1.12 var(--mono);
+  color: var(--recipient);
+  padding: 0.61rem 0.38rem;
+  border: 1px solid color-mix(in srgb, var(--recipient), transparent 56%);
+  min-width: 4.52rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+.pass-item:enabled:hover {
+  background: color-mix(in srgb, var(--recipient), transparent 86%);
+}
+.pass-item:disabled {
+  opacity: 0.59;
+  color: #b8c2bf;
+  border-color: #cecab82e;
+}
+.empty-socket {
+  font: 500 0.72rem var(--mono);
+  min-height: 3.21rem;
+  letter-spacing: 0.04em;
+  color: #9daba9;
+  border-top: 1px dashed #dbd3c131;
+  display: flex;
+  align-items: center;
+  padding: 0.53rem 0;
+}
+.partner-rack .device-row {
+  padding: 0.47rem 0.1rem;
+}
+.partner-rack .device {
+  gap: 0.51rem;
+}
+.partner-rack .device strong {
+  font-size: 0.826rem;
+}
+.partner-rack .device small {
+  font-size: 0.747rem;
+  line-height: 1.36;
+}
+.partner-rack .module-symbol {
+  width: 1.84rem;
+  height: 1.84rem;
+  padding: 0.17rem;
+}
+.partner-rack .devices:has(.empty-socket) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.64rem;
+}
+.partner-rack .empty-socket {
+  flex: 1;
+  min-height: 1.84rem;
+  font-size: 0.69rem;
+}
+.partner-rack .device-row {
+  width: 100%;
+}
+.rack-time:not(:empty) {
+  font: 500 0.72rem var(--mono);
+  color: var(--gold);
+  padding: 0.43rem 0;
+}
+.kit-legend {
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  padding-top: 0.91rem;
+  gap: 1.71rem;
+}
+.kit-legend .secondary {
+  flex-shrink: 0;
+}
+.kit-legend p,
+.sheet .inventory-hint {
+  font-size: 0.79rem;
+  line-height: 1.54;
+  color: #cbd0ca;
+  margin: 0;
+}
+.sheet .inventory-hint {
+  margin-top: 0.78rem;
+  color: #b9c7c8;
+}
+.gear-offer {
+  padding: 0.81rem 1rem;
+  background: #d6b76e0f;
+  margin-top: 0.87rem;
+  border: 1px solid #d6b76e4a;
+}
+@media (max-width: 1020px), (max-height: 725px) {
+  .pack .sheet {
+    padding: 1.26rem 1.61rem;
+  }
+  .inventory-body {
+    gap: 1.14rem;
+  }
+  .rack {
+    padding-inline: 0.74rem;
+  }
+  .partner-rack .manifest-head .mark {
+    display: none;
+  }
+  .device,
+  .pass-item {
+    gap: 0.56rem;
+  }
+}
+@media (max-width: 755px) {
+  .pack .sheet {
+    padding: 1.24rem;
+    max-height: 88vh;
+  }
+  .inventory-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inventory-title {
+    display: block;
+  }
+  .inventory-title h2 {
+    font-size: 2rem;
+  }
+  .inventory-title .goal {
+    margin-top: 0.78rem;
+  }
+  .partner-rack .manifest-head .mark {
+    display: block;
+  }
+  .rack-type {
+    margin-bottom: 0.46rem;
+  }
+  .device small,
+  .partner-rack .device small {
+    font-size: 0.8rem;
+  }
+  .kit-legend {
+    flex-wrap: wrap;
+    gap: 0.84rem;
+  }
+}
+@media (max-width: 535px) {
+  .device-row {
+    flex-wrap: wrap;
+  }
+  .device-row .device {
+    flex: 1 0 100%;
+  }
+  .device-row .pass-item {
+    flex: 1;
+  }
+  .gear-offer .module-symbol {
+    display: none;
+  }
+  .manifest-head .mark,
+  .partner-rack .manifest-head .mark {
+    display: none;
+  }
+  .partner-rack .empty-socket {
+    font-size: 0.66rem;
+  }
+}
+@media (max-width: 975px) {
+  #offer .module-symbol {
+    display: none;
+  }
+}
+
+@media (min-width: 756px) {
+  .pack .sheet {
+    padding-block: 1.32rem 1rem;
+  }
+  .inventory-body {
+    margin: 0.59rem 0 0.78rem;
+  }
+  .inventory-title h2 {
+    font-size: 2.26rem;
+    margin: 0.22rem 0 0.08rem;
+  }
+  .inventory-title .cap {
+    font-size: 0.67rem;
+  }
+  .rack-type {
+    margin-bottom: 0.43rem;
+  }
+  .kit-legend {
+    padding-top: 0.63rem;
+  }
+  .kit-legend .secondary {
+    min-height: 2.22rem;
+    padding: 0.37rem 0.56rem;
+  }
+  .kit-legend p {
+    font-size: 0.753rem;
+  }
+  .rack {
+    padding-block: 0.16rem 0.31rem;
+  }
+  .partner-rack + .partner-rack {
+    margin-top: 0.62rem;
+  }
+  .manifest-head {
+    padding: 0.49rem 0.12rem;
+  }
+  .device-row {
+    padding: 0.49rem 0;
+  }
+  .partner-rack .device-row {
+    padding: 0.31rem 0.1rem;
+  }
+  .partner-rack .device small {
+    line-height: 1.26;
+    margin-top: 0.027rem;
+  }
+  .rack .device {
+    font-size: 0.88rem;
+    line-height: 1.32;
+  }
+  .sheet .inventory-hint {
+    margin-top: 0.56rem;
+  }
+  .gear-offer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 0.58rem;
+    padding: 0.64rem 0.83rem;
+    margin-top: 0.68rem;
+  }
+  .gear-offer .offer-head {
+    grid-column: 1 / 3;
+  }
+  .gear-offer > button {
+    position: relative;
+    display: flex;
+    align-items: start;
+    gap: 0.36rem;
+    padding: 0.63rem 0 0.34rem;
+  }
+  .gear-offer > button .module-symbol {
+    display: none;
+  }
+  .gear-offer > button strong {
+    font-size: 0.819rem;
+  }
+  .gear-offer > button small {
+    font-size: 0.743rem;
+    line-height: 1.32;
+  }
+  .gear-offer > button kbd {
+    min-width: 1.19rem;
+  }
+}
+@media (min-width: 756px) and (max-width: 940px) {
+  .rack {
+    padding-inline: 0.64rem;
+  }
+  .device {
+    gap: 0.37rem;
+  }
+  .pass-item {
+    min-width: 3.91rem;
+    padding-inline: 0.29rem;
+    font-size: 0.7rem;
+  }
+  .device .module-symbol,
+  .device > .mark {
+    width: 1.65rem;
+    height: 1.65rem;
+    padding: 0.11rem;
+  }
+  .device strong,
+  .partner-rack .device strong {
+    font-size: 0.79rem;
+  }
+  .inventory-body {
+    gap: 0.89rem;
+  }
+}

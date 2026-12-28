@@ -1,0 +1,102 @@
+{
+  "spec": {
+    "base": 629302,
+    "blocks": 72,
+    "digests": {
+      "examples/js-player/pilot.mjs": "1b32da396abbbd1d3b5fe5850e9f3b0b5e9e74fb4b23224b80091ab7617c7dd9",
+      "policies/client.py": "8152bf7b58914aeaf8630ed20912a6abcd796eeef76e0b208ca26c859405f655",
+      "policies/combat.py": "1bbed42869e270784878e8499d94d3f80eec1e98d328f86776a06dde84856f26",
+      "policies/geometry.py": "e9f5d06a3ddfe7f1b9e828b7e875b36eb4989299aebbef09055c5b4c2d318e1a",
+      "policies/loadout.py": "63856c492159d4815fdad444a17e1b2575b377a1e438b354752c6e08b09b4832",
+      "policies/logistics.py": "08113ad52c9faa8270f57a756205c2d160d75c88a5e774ddb05ff02ec607ffc2",
+      "policies/minimal.py": "c8f3d6136353acdd4b985e41498efde3ab069aa43555f7c8b644086471bba0b2",
+      "policies/routes.py": "d0b5f892ba573dbd492b44b7697c5bda50f013b141c68d61c9655cdf5695059f",
+      "policies/strategy.py": "59b44d8a63e262462850ec63f28f37dcccbf61bfb82c8e9de8ee673ff1104fee",
+      "server": "d49d92a9051798e8ff89800e83fc33103d146f66bc7ccb1769ae2a48d5bdf66b",
+      "tools/episode.py": "0e57b3eb08c7a058546232b6fea23b30ad03b9db9a4bc9b1b7f4b359d2b6fcf4",
+      "tools/study.py": "9cbf6c7cb2c2c8ee07bc09d8750c7f784c5b38fbd2305b921ef86d62c8f7b084"
+    },
+    "episodes": 144,
+    "panel": "pair",
+    "partners": [
+      [
+        "solo",
+        "solo"
+      ],
+      [
+        "reactive",
+        "crew"
+      ],
+      [
+        "escort",
+        "solo"
+      ]
+    ],
+    "profile": "compact",
+    "rosters": [
+      "102",
+      "310",
+      "235",
+      "454",
+      "520",
+      "304",
+      "432",
+      "511",
+      "053",
+      "045",
+      "143",
+      "221"
+    ],
+    "rounds": 1
+  },
+  "checks": [
+    {
+      "key": "0035/team/solo",
+      "initial_faults": 6,
+      "repeat_faults": 0,
+      "initial_score": 1.0,
+      "repeat_score": 1.0,
+      "same_state": false
+    },
+    {
+      "key": "0035/team/crew",
+      "initial_faults": 0,
+      "repeat_faults": 0,
+      "initial_score": 1.0,
+      "repeat_score": 1.0,
+      "same_state": true
+    },
+    {
+      "key": "0056/team/crew",
+      "initial_faults": 1,
+      "repeat_faults": 0,
+      "initial_score": 1.0,
+      "repeat_score": 1.0,
+      "same_state": false
+    },
+    {
+      "key": "0056/team/solo",
+      "initial_faults": 4,
+      "repeat_faults": 0,
+      "initial_score": 1.0,
+      "repeat_score": 1.0,
+      "same_state": false
+    },
+    {
+      "key": "0057/team/solo",
+      "initial_faults": 5,
+      "repeat_faults": 0,
+      "initial_score": 1.0,
+      "repeat_score": 1.0,
+      "same_state": false
+    },
+    {
+      "key": "0057/team/crew",
+      "initial_faults": 0,
+      "repeat_faults": 0,
+      "initial_score": 1.0,
+      "repeat_score": 1.0,
+      "same_state": true
+    }
+  ]
+}

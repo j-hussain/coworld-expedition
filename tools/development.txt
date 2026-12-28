@@ -1,0 +1,6 @@
+# Host tooling only. The Linux player has a separate, smaller requirements file.
+coworld==0.1.69
+jsonschema==4.26.0
+orjson==3.13.0
+websockets==17.4
+ruff==0.9.7

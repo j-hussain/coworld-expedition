@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coworld certification passed</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fb;
+      --surface: #ffffff;
+      --text: #18202f;
+      --muted: #647084;
+      --line: #d8dee9;
+      --pass: #137a46;
+      --pass-bg: #e8f6ee;
+      --fail: #b42318;
+      --fail-bg: #fdecec;
+      --pending: #6b7280;
+      --pending-bg: #eef1f5;
+      --accent: #3056d3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+    header {
+      display: grid;
+      gap: 20px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+    p { margin: 0 0 10px; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .metric, section, details {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .metric {
+      padding: 14px;
+      min-width: 0;
+    }
+    .metric .label, .eyebrow {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .metric .value {
+      font-size: 22px;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+    .muted, code.path {
+      color: var(--muted);
+    }
+    code.path {
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .status-pass { color: var(--pass); background: var(--pass-bg); }
+    .status-fail { color: var(--fail); background: var(--fail-bg); }
+    .status-not-run { color: var(--pending); background: var(--pending-bg); }
+    .failure-panel {
+      border-color: #f1aaa5;
+      background: var(--fail-bg);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .step-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    details {
+      overflow: hidden;
+    }
+    summary {
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 120px minmax(180px, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .step-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .step-check {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .step-body {
+      border-top: 1px solid var(--line);
+      padding: 14px 16px 18px 150px;
+    }
+    .field {
+      margin-top: 10px;
+    }
+    .field-label {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .detail-lines {
+      display: grid;
+      gap: 6px;
+      overflow-wrap: anywhere;
+    }
+    .artifacts, .reporters {
+      padding: 18px;
+      margin-top: 18px;
+    }
+    .artifact-grid {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 8px 14px;
+    }
+    .reporter-row {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 760px) {
+      main { padding: 22px 14px 36px; }
+      h1 { font-size: 28px; }
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      summary { grid-template-columns: 1fr; gap: 8px; }
+      .step-body { padding-left: 16px; }
+      .artifact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="eyebrow">Coworld certification</div>
+        <h1>Passed</h1>
+        <p class="muted">dist/coworld_manifest.json</p>
+      </div>
+      <div class="summary">
+        <div class="metric"><div class="label">Transcript</div><div class="value">coworld-executable</div></div>
+        <div class="metric"><div class="label">Steps passed</div><div class="value">10/10</div></div>
+        <div class="metric"><div class="label">Completed</div><div class="value">10/10</div></div>
+        <div class="metric"><div class="label">Generated</div><div class="value">2026-12-28T02:07:26.289751+00:00</div></div>
+      </div>
+    </header>
+    
+    <section class="artifacts">
+      <h2>Artifacts</h2>
+      <div class="artifact-grid">
+        <div class="field-label">Workspace</div><code class="path">LOCAL_EPISODE</code>
+        <div class="field-label">Results</div><code class="path">LOCAL_EPISODE/results.json</code>
+        <div class="field-label">Replay</div><code class="path">LOCAL_EPISODE/replay</code>
+        <div class="field-label">Logs</div><code class="path">LOCAL_EPISODE/logs</code>
+      </div>
+    </section>
+    <section class="reporters">
+      <h2>Reporter References</h2>
+      <p class="muted">No reporter references declared.</p>
+    </section>
+    <div class="step-list">
+      
+      <details >
+        <summary>
+          <span class="step-id">matriculate</span>
+          <span class="step-check">manifest conforms to the Coworld schema</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>schema validates</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>Parse the manifest and validate it against the generated coworld_manifest_schema.json; refuse to grade if it does not conform.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">Manifest schema and certification tags validated.</div></div></div>
+        </div>
+      </details>
+    
+
+      <details >
+        <summary>
+          <span class="step-id">source-resolves</span>
+          <span class="step-check">whether each runnable declares a source_url that resolves to publicly accessible source</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>source availability is recorded without gating certification</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>For every runnable, record a typed result: resolved, unresolved, unsupported, or not_declared. GitHub source_url values are fetched at the declared ref or repository default branch and checked for a Dockerfile at that path or an ancestor directory. Full commit SHAs are preferred for stable provenance; omitted or unverifiable sources remain visible in the transcript but do not prevent graduation.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">Public source verified for 0/2 runnables:</div><div class="detail-line">- game.runnable: not_declared — No source_url declared.</div><div class="detail-line">- player[0]: not_declared — No source_url declared.</div></div></div>
+        </div>
+      </details>
+    
+
+      <details >
+        <summary>
+          <span class="step-id">images-reachable</span>
+          <span class="step-check">every declared image is pullable or inspectable</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>all images reachable</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>Run docker image inspect locally and fall back to docker manifest inspect for remote images.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">All declared images are reachable.</div></div></div>
+        </div>
+      </details>
+    
+
+      <details >
+        <summary>
+          <span class="step-id">fixture-conforms</span>
+          <span class="step-check">the certification fixture validates against game.config_schema after runner token injection</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>fixture schema validates</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>Inject synthetic runner tokens into certification.game_config and validate the concrete fixture against the manifest&#x27;s game.config_schema before launching containers.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">Certification fixture validates against game.config_schema after token injection.</div></div></div>
+        </div>
+      </details>
+    
+
+      <details >
+        <summary>
+          <span class="step-id">smoke-episode</span>
+          <span class="step-check">the game and certification players run one episode</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>episode completes</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>Launch the game plus the certification players from the manifest fixture and run a single episode to completion.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">Episode completed in LOCAL_EPISODE.</div></div></div>
+        </div>
+      </details>
+    
+
+      <details >
+        <summary>
+          <span class="step-id">results-conform</span>
+          <span class="step-check">episode results validate against results_schema</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>schema validates</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>Load the episode results artifact and validate it against the manifest&#x27;s results_schema.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">LOCAL_EPISODE/results.json validates against game.results_schema.</div></div></div>
+        </div>
+      </details>
+    
+
+      <details >
+        <summary>
+          <span class="step-id">replay-present</span>
+          <span class="step-check">a replay artifact was produced</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>replay file exists</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>Confirm the smoke episode wrote a replay artifact to the workspace.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">Replay artifact exists at LOCAL_EPISODE/replay.</div></div></div>
+        </div>
+      </details>
+    
+
+      <details >
+        <summary>
+          <span class="step-id">replay-loadable</span>
+          <span class="step-check">the replay artifact has a declared viewer path</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>static replay bundle is declared or replay server emits a frame</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>When game.replay_viewer.bundle is absent, start the game image in replay mode with COGAME_LOAD_REPLAY_URI, verify GET /client/replay, and wait for a frame from the /replay WebSocket. A declared static bundle replaces this legacy route requirement.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">Static replay bundle declared; legacy replay routes are not required.</div></div></div>
+        </div>
+      </details>
+    
+
+      <details >
+        <summary>
+          <span class="step-id">players-run</span>
+          <span class="step-check">every declared player actually started on the smoke episode (not just declared)</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>each declared player runs, not just resolves</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>Confirm the smoke episode left launch logs for the game and for every declared player via at least one certification slot.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">Game and declared players started.</div></div></div>
+        </div>
+      </details>
+    
+
+      <details >
+        <summary>
+          <span class="step-id">supporting-roles</span>
+          <span class="step-check">declared supporting roles satisfy the currently implemented Executable checks</span>
+          <span class="status-pill status-pass">pass</span>
+        </summary>
+        <div class="step-body">
+      <div class="field"><div class="field-label">Pass condition</div><div>reporter references validate and commissioners pass; unavailable harnesses are recorded as inert</div></div>
+      <div class="field"><div class="field-label">How it is checked</div><div>Statically validate declared reporter references (platform references are recorded; wasm references must name a non-empty component inside the package and declare purpose, world, and typed outputs — full semantic validation happens at platform submission); probe declared commissioners over /healthz and /round with schedule_rounds_request; record graders and diagnosers as declared but harness unavailable; skip optimizers for Executable.</div></div>
+    
+      <div class="field"><div class="field-label">Details</div><div class="detail-lines"><div class="detail-line">reporter references validated: 0; commissioners probed: 0; no supporting roles declared</div></div></div>
+        </div>
+      </details>
+    
+    </div>
+  </main>
+</body>
+</html>

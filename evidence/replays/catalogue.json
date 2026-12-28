@@ -1,0 +1,329 @@
+{
+  "rules": "ade5a19ec099c5cc3eb23483fe5280f37798488e093fda935b642599a36594c4",
+  "samples": [
+    {
+      "key": "sample-a",
+      "label": "Crew \u00b7 Siege",
+      "digest": "0dc26df26527dfbbb68ccca65927015e05a8e4ba64ad7839b150f4a2fe8dd2a5",
+      "score": 1.0,
+      "boss": 0,
+      "seed": 598695474,
+      "ticks": 49516,
+      "classes": [
+        0,
+        4,
+        5
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 2009694140
+    },
+    {
+      "key": "sample-b",
+      "label": "Crew \u00b7 Relays",
+      "digest": "ba4fe34df92ad873b2055a24d2a3c45eaa9900069cc5f77efa5235d73ed514d0",
+      "score": 1.0,
+      "boss": 1,
+      "seed": 945846102,
+      "ticks": 47440,
+      "classes": [
+        3,
+        2,
+        4
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 1452214112
+    },
+    {
+      "key": "sample-c",
+      "label": "Crew \u00b7 Lens",
+      "digest": "c0da7c6deadef16cdf6ba7cd3a6c0a1b8490f01b1b2ee52423a616c10cb93628",
+      "score": 1.0,
+      "boss": 2,
+      "seed": 2181651957,
+      "ticks": 50487,
+      "classes": [
+        0,
+        3,
+        1
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 3261834246
+    },
+    {
+      "key": "sample-d",
+      "label": "Crew \u00b7 Drydock",
+      "digest": "de0368e7262b1d988522403bbf519cfaa353c30f37a04ca5eaf53d441a22164d",
+      "score": 1.0,
+      "boss": 3,
+      "seed": 3850698365,
+      "ticks": 50867,
+      "classes": [
+        5,
+        2,
+        0
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 2414978586
+    },
+    {
+      "key": "sample-e",
+      "label": "Crew \u00b7 Chains",
+      "digest": "9c426e9f210ed3be70cc8af2d13de73da611afbfe73a296db7cb9198baf78f7f",
+      "score": 1.0,
+      "boss": 4,
+      "seed": 2326725757,
+      "ticks": 49947,
+      "classes": [
+        1,
+        1,
+        5
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 3957458555
+    },
+    {
+      "key": "sample-f",
+      "label": "Crew \u00b7 Vault",
+      "digest": "55e3c63e849d135e902eec97f1c01e370946526314425aabb751e7883a1ed744",
+      "score": 1.0,
+      "boss": 5,
+      "seed": 2297815920,
+      "ticks": 49405,
+      "classes": [
+        4,
+        3,
+        0
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 1235717928
+    },
+    {
+      "key": "sample-f-solo",
+      "label": "Solo \u00b7 Same seed",
+      "digest": "9d6b4c9bf9cfa1490c383929dd3228c3d05eb82c0e1f42379a92d4f3e3658407",
+      "score": 0.7548999786376953,
+      "boss": 5,
+      "seed": 2297815920,
+      "ticks": 47758,
+      "classes": [
+        4,
+        3,
+        0
+      ],
+      "outcome": "wipe",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 1687095641
+    },
+    {
+      "key": "sample-recall",
+      "label": "Solo \u00b7 Storm rescue",
+      "digest": "dda38eed0ba0281ced33a65abab2d41fd15b55725b01112369b971487e6557d6",
+      "score": 0.3149000108242035,
+      "boss": 0,
+      "seed": 1093612240,
+      "ticks": 40039,
+      "classes": [
+        2,
+        2,
+        1
+      ],
+      "outcome": "wipe",
+      "stage": "night2",
+      "profile": "agent",
+      "checksum": 90937210
+    },
+    {
+      "key": "sample-care",
+      "label": "Restorers \u00b7 Evasion",
+      "digest": "806cc9e622b1b26f67d86df8071629fd5afb08861bdbc38d320aea8638e28c51",
+      "score": 1.0,
+      "boss": 2,
+      "seed": 502688317,
+      "ticks": 54136,
+      "classes": [
+        5,
+        5,
+        5
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 1915367335
+    },
+    {
+      "key": "sample-pressure",
+      "label": "Restorers \u00b7 Sustained fire",
+      "digest": "bbbe1acf3c7d9215917c2b8af913a85036b89a283323e839fcae63696786c100",
+      "score": 0.8148000240325928,
+      "boss": 2,
+      "seed": 502688317,
+      "ticks": 50070,
+      "classes": [
+        5,
+        5,
+        5
+      ],
+      "outcome": "wipe",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 3775647542
+    },
+    {
+      "key": "sample-partners",
+      "label": "Python starter + crew",
+      "digest": "2e9711efca37d54d088e6f155e7dcb7c397bb1f5c1c83a1557b0dd7f08b6f497",
+      "score": 0.5023999810218811,
+      "boss": 0,
+      "seed": 3639222704,
+      "ticks": 49118,
+      "classes": [
+        2,
+        2,
+        5
+      ],
+      "outcome": "collapse",
+      "stage": "night2",
+      "profile": "agent",
+      "checksum": 1796024565
+    },
+    {
+      "key": "sample-cross",
+      "label": "Node + Python + crew",
+      "digest": "b10f528e9d99fcbf6fc96c74b33a7f4242382909651f1c1e083f1369c2415c49",
+      "score": 0.18440000712871552,
+      "boss": 0,
+      "seed": 3639222704,
+      "ticks": 23880,
+      "classes": [
+        2,
+        3,
+        5
+      ],
+      "outcome": "collapse",
+      "stage": "night1",
+      "profile": "agent",
+      "checksum": 792252054
+    },
+    {
+      "key": "sample-pilot",
+      "label": "Ranger \u00b7 Screen input",
+      "digest": "c2e5f388d807ce796667285b95a2eb3c0a1bd6b77bb3f26b6ea1ea1551914e10",
+      "score": 0.8618000149726868,
+      "boss": 3,
+      "seed": 41,
+      "ticks": 25644,
+      "classes": [
+        2,
+        0,
+        5
+      ],
+      "outcome": "collapse",
+      "stage": "final",
+      "profile": "compact",
+      "checksum": 3993753558
+    },
+    {
+      "key": "sample-escort",
+      "label": "Escort \u00b7 Long encounter",
+      "digest": "815902e02070eb72db4ef7b6e0672da759a473c10f72fa4b35162cea41252305",
+      "score": 1.0,
+      "boss": 1,
+      "seed": 3124040126,
+      "ticks": 57170,
+      "classes": [
+        3,
+        5,
+        2
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 1977416886
+    },
+    {
+      "key": "sample-capped",
+      "label": "Crew \u00b7 Linux run",
+      "digest": "ddc66d7f2a78d2ed06168aab7b9bec2623cb997a7700120333a832a81f744c20",
+      "score": 1.0,
+      "boss": 3,
+      "seed": 4251833036,
+      "ticks": 50484,
+      "classes": [
+        0,
+        2,
+        5
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "agent",
+      "checksum": 4092950512
+    },
+    {
+      "key": "sample-compact",
+      "label": "Compact \u00b7 Keyboard",
+      "digest": "859abbdbfd33894ec5effa1fe0f563c3967f32b512a69504823eb37a5997ceb8",
+      "score": 1.0,
+      "boss": 3,
+      "seed": 3760687614,
+      "ticks": 24270,
+      "classes": [
+        0,
+        2,
+        5
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "compact",
+      "checksum": 2778798628
+    },
+    {
+      "key": "sample-local",
+      "label": "Full \u00b7 Keyboard",
+      "digest": "07daa43a53380db22adaa2cf81aaf47fc73bb9b6edf7f9a815986bd60517771a",
+      "score": 1.0,
+      "boss": 3,
+      "seed": 3806853037,
+      "ticks": 51187,
+      "classes": [
+        0,
+        2,
+        5
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "local",
+      "checksum": 2916955624
+    },
+    {
+      "key": "sample-check",
+      "label": "Certification",
+      "digest": "e8cf3ba8f3f59574ce84abb2be048b609ae1773bdf16c1089dbe265a900756ae",
+      "score": 1.0,
+      "boss": 4,
+      "seed": 18,
+      "ticks": 2379,
+      "classes": [
+        0,
+        2,
+        5
+      ],
+      "outcome": "victory",
+      "stage": "final",
+      "profile": "fixture",
+      "checksum": 3253671483
+    }
+  ]
+}

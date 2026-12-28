@@ -1,0 +1,516 @@
+{
+  "hz": 30,
+  "integrity": [
+    206,
+    141,
+    136,
+    166,
+    147,
+    151
+  ],
+  "kits": [
+    [
+      {
+        "active": 4,
+        "area": 3.200000047683716,
+        "cd": 0,
+        "cost": 7,
+        "force": 16,
+        "power": 22,
+        "reach": 4.699999809265137,
+        "recovery": 11,
+        "wind": 9
+      },
+      {
+        "active": 31,
+        "area": 5.0,
+        "cd": 52,
+        "cost": 15,
+        "force": 36,
+        "power": 28,
+        "reach": 5.800000190734863,
+        "recovery": 4,
+        "wind": 1
+      },
+      {
+        "active": 6,
+        "area": 6.0,
+        "cd": 198,
+        "cost": 23,
+        "force": 50,
+        "power": 43,
+        "reach": 10.0,
+        "recovery": 12,
+        "wind": 10
+      },
+      {
+        "active": 5,
+        "area": 11.0,
+        "cd": 1050,
+        "cost": 0,
+        "force": 120,
+        "power": 114,
+        "reach": 11.0,
+        "recovery": 15,
+        "wind": 18
+      },
+      {
+        "active": 11,
+        "area": 0.0,
+        "cd": 21,
+        "cost": 27,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 7,
+        "wind": 0
+      },
+      {
+        "active": 22,
+        "area": 0.0,
+        "cd": 32,
+        "cost": 9,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 2,
+        "wind": 0
+      },
+      {
+        "active": 1,
+        "area": 0.0,
+        "cd": 224,
+        "cost": 0,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 12,
+        "wind": 27
+      }
+    ],
+    [
+      {
+        "active": 4,
+        "area": 2.9000000953674316,
+        "cd": 0,
+        "cost": 6,
+        "force": 8,
+        "power": 17,
+        "reach": 4.199999809265137,
+        "recovery": 7,
+        "wind": 5
+      },
+      {
+        "active": 4,
+        "area": 3.799999952316284,
+        "cd": 49,
+        "cost": 14,
+        "force": 23,
+        "power": 47,
+        "reach": 6.0,
+        "recovery": 13,
+        "wind": 13
+      },
+      {
+        "active": 7,
+        "area": 3.0,
+        "cd": 131,
+        "cost": 22,
+        "force": 28,
+        "power": 56,
+        "reach": 13.0,
+        "recovery": 9,
+        "wind": 4
+      },
+      {
+        "active": 18,
+        "area": 7.0,
+        "cd": 878,
+        "cost": 0,
+        "force": 76,
+        "power": 178,
+        "reach": 9.0,
+        "recovery": 16,
+        "wind": 10
+      },
+      {
+        "active": 11,
+        "area": 0.0,
+        "cd": 21,
+        "cost": 27,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 7,
+        "wind": 0
+      },
+      {
+        "active": 22,
+        "area": 0.0,
+        "cd": 32,
+        "cost": 9,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 2,
+        "wind": 0
+      },
+      {
+        "active": 1,
+        "area": 0.0,
+        "cd": 224,
+        "cost": 0,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 12,
+        "wind": 27
+      }
+    ],
+    [
+      {
+        "active": 2,
+        "area": 0.0,
+        "cd": 0,
+        "cost": 6,
+        "force": 6,
+        "power": 16,
+        "reach": 27.0,
+        "recovery": 10,
+        "wind": 8
+      },
+      {
+        "active": 2,
+        "area": 0.0,
+        "cd": 65,
+        "cost": 16,
+        "force": 16,
+        "power": 57,
+        "reach": 38.0,
+        "recovery": 17,
+        "wind": 27
+      },
+      {
+        "active": 2,
+        "area": 1.0,
+        "cd": 230,
+        "cost": 21,
+        "force": 26,
+        "power": 22,
+        "reach": 34.0,
+        "recovery": 10,
+        "wind": 9
+      },
+      {
+        "active": 3,
+        "area": 1.0,
+        "cd": 946,
+        "cost": 0,
+        "force": 72,
+        "power": 148,
+        "reach": 42.0,
+        "recovery": 17,
+        "wind": 26
+      },
+      {
+        "active": 11,
+        "area": 0.0,
+        "cd": 21,
+        "cost": 27,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 7,
+        "wind": 0
+      },
+      {
+        "active": 22,
+        "area": 0.0,
+        "cd": 32,
+        "cost": 9,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 2,
+        "wind": 0
+      },
+      {
+        "active": 1,
+        "area": 0.0,
+        "cd": 224,
+        "cost": 0,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 12,
+        "wind": 27
+      }
+    ],
+    [
+      {
+        "active": 3,
+        "area": 4.800000190734863,
+        "cd": 0,
+        "cost": 10,
+        "force": 21,
+        "power": 31,
+        "reach": 24.0,
+        "recovery": 15,
+        "wind": 17
+      },
+      {
+        "active": 4,
+        "area": 7.5,
+        "cd": 87,
+        "cost": 22,
+        "force": 41,
+        "power": 62,
+        "reach": 29.0,
+        "recovery": 21,
+        "wind": 26
+      },
+      {
+        "active": 3,
+        "area": 9.0,
+        "cd": 201,
+        "cost": 19,
+        "force": 75,
+        "power": 44,
+        "reach": 17.0,
+        "recovery": 17,
+        "wind": 11
+      },
+      {
+        "active": 5,
+        "area": 12.0,
+        "cd": 1110,
+        "cost": 0,
+        "force": 102,
+        "power": 154,
+        "reach": 33.0,
+        "recovery": 16,
+        "wind": 32
+      },
+      {
+        "active": 11,
+        "area": 0.0,
+        "cd": 21,
+        "cost": 27,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 7,
+        "wind": 0
+      },
+      {
+        "active": 22,
+        "area": 0.0,
+        "cd": 32,
+        "cost": 9,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 2,
+        "wind": 0
+      },
+      {
+        "active": 1,
+        "area": 0.0,
+        "cd": 224,
+        "cost": 0,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 12,
+        "wind": 27
+      }
+    ],
+    [
+      {
+        "active": 3,
+        "area": 2.0,
+        "cd": 0,
+        "cost": 6,
+        "force": 10,
+        "power": 16,
+        "reach": 19.0,
+        "recovery": 10,
+        "wind": 7
+      },
+      {
+        "active": 3,
+        "area": 6.0,
+        "cd": 59,
+        "cost": 14,
+        "force": 23,
+        "power": 29,
+        "reach": 22.0,
+        "recovery": 13,
+        "wind": 14
+      },
+      {
+        "active": 4,
+        "area": 8.0,
+        "cd": 183,
+        "cost": 21,
+        "force": 33,
+        "power": 38,
+        "reach": 24.0,
+        "recovery": 10,
+        "wind": 12
+      },
+      {
+        "active": 5,
+        "area": 12.0,
+        "cd": 978,
+        "cost": 0,
+        "force": 84,
+        "power": 102,
+        "reach": 26.0,
+        "recovery": 12,
+        "wind": 21
+      },
+      {
+        "active": 11,
+        "area": 0.0,
+        "cd": 21,
+        "cost": 27,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 7,
+        "wind": 0
+      },
+      {
+        "active": 22,
+        "area": 0.0,
+        "cd": 32,
+        "cost": 9,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 2,
+        "wind": 0
+      },
+      {
+        "active": 1,
+        "area": 0.0,
+        "cd": 224,
+        "cost": 0,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 12,
+        "wind": 27
+      }
+    ],
+    [
+      {
+        "active": 3,
+        "area": 0.0,
+        "cd": 0,
+        "cost": 6,
+        "force": 8,
+        "power": 16,
+        "reach": 18.0,
+        "recovery": 9,
+        "wind": 7
+      },
+      {
+        "active": 2,
+        "area": 4.0,
+        "cd": 267,
+        "cost": 17,
+        "force": 0,
+        "power": 0,
+        "reach": 19.0,
+        "recovery": 10,
+        "wind": 13
+      },
+      {
+        "active": 3,
+        "area": 9.0,
+        "cd": 278,
+        "cost": 24,
+        "force": 41,
+        "power": 31,
+        "reach": 14.0,
+        "recovery": 14,
+        "wind": 9
+      },
+      {
+        "active": 4,
+        "area": 19.0,
+        "cd": 1190,
+        "cost": 0,
+        "force": 40,
+        "power": 78,
+        "reach": 21.0,
+        "recovery": 16,
+        "wind": 22
+      },
+      {
+        "active": 11,
+        "area": 0.0,
+        "cd": 21,
+        "cost": 27,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 7,
+        "wind": 0
+      },
+      {
+        "active": 22,
+        "area": 0.0,
+        "cd": 32,
+        "cost": 9,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 2,
+        "wind": 0
+      },
+      {
+        "active": 1,
+        "area": 0.0,
+        "cd": 224,
+        "cost": 0,
+        "force": 0,
+        "power": 0,
+        "reach": 0.0,
+        "recovery": 12,
+        "wind": 27
+      }
+    ]
+  ],
+  "native": [
+    2,
+    2,
+    1,
+    0,
+    1,
+    1
+  ],
+  "weakness": [
+    1,
+    2,
+    0,
+    1,
+    2,
+    0
+  ],
+  "xp": [
+    191,
+    422,
+    693,
+    1004,
+    1355,
+    1746,
+    2177,
+    2648,
+    3159,
+    3710,
+    4301
+  ]
+}

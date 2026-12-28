@@ -1,0 +1,29 @@
+[package]
+name = "expedition"
+version = "0.1.0"
+edition = "2021"
+publish = false
+default-run = "expedition"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Private balancing runs only. The shipped container uses the default features.
+pace-lab = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = {version="1",features=["float_roundtrip","raw_value"]}
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+axum = { version = "0.8", features = ["ws"] }
+tokio = {version = "1", features=["macros","rt","time","sync","net","signal"]}
+tower-http = {version = "0.6", features=["fs"]}
+flate2 = "1"
+futures-util = "0.3"
+percent-encoding = "2"
+
+[profile.release]
+lto = "thin"
+strip = "debuginfo"

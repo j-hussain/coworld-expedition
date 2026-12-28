@@ -1,0 +1,33 @@
+EXPEDITION
+Credits and acknowledgements
+
+The screenshots and trailer show Expedition’s in-game environments and
+machines. The trailer combines footage from several recorded expeditions
+with editorial titles. The game generates its environmental sounds and
+mechanical effects using Web Audio.
+
+Rendering
+The browser viewer uses three.js 0.180.0 under the MIT License.
+Copyright © 2010-2025 three.js authors
+
+Typography
+The game and trailer use fonts distributed by Fontsource under the
+SIL Open Font License, Version 1.1.
+
+Cormorant Garamond
+Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+
+IBM Plex Mono
+Copyright 2017 IBM Corp. All rights reserved.
+
+Manrope
+Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+
+Software notices
+The replay viewer includes full font, three.js and Rust dependency notices
+in licenses/client.txt and licenses/rust-1.90.0.txt. The game server carries
+its additional notices in /opt/game/notices/. The bundled Python pilot uses
+CPython, websockets and orjson, with their licence texts in its image.
+
+These acknowledgements describe the named components. They grant no
+additional rights to Expedition, its artwork, recordings or source code.

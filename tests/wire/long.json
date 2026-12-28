@@ -1,0 +1,16 @@
+{
+  "purpose": "Additional JavaScript memory test. Select the longest successful Crew substitution partnered with escort and solo in the archived native study, block 97 seat 1.",
+  "jobs": [
+    {
+      "name": "long-js",
+      "options": [
+        "--seed", "3124040126",
+        "--boss", "1",
+        "--classes", "052",
+        "--styles", "crew", "crew", "solo",
+        "--replace", "0=expedition-js:local"
+      ],
+      "verify": true
+    }
+  ]
+}

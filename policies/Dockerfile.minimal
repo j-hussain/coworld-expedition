@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /policy
+RUN pip install --no-cache-dir --only-binary=:all: websockets==15.0.1
+COPY --chmod=0444 minimal.py ./
+USER 65534
+CMD ["python", "minimal.py"]

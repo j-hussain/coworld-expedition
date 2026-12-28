@@ -1,0 +1,535 @@
+#transport {
+  inset: auto 0 0;
+  height: var(--foot);
+  /* The time and chapter tooltip sits just above the seek rail. */
+  overflow: visible;
+  background: linear-gradient(0deg, #060c11f2, #081118bc 79%, transparent);
+}
+.transport-line,
+.transport-line .left,
+.transport-line .right {
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+  white-space: nowrap;
+}
+.transport-line {
+  position: absolute;
+  inset: auto var(--pad) 0.54rem var(--pad);
+  justify-content: space-between;
+  font: 500 0.76rem/1 var(--mono);
+  height: 3.6rem;
+}
+.global .transport-line {
+  height: 2.9rem;
+  bottom: 0;
+}
+.transport-line .left,
+.transport-line .right {
+  gap: 0.68rem;
+}
+.transport-line .left button,
+.transport-line .right button {
+  padding: 0.28rem;
+  min-height: 2.35rem;
+}
+.transport-line .left .tool,
+.transport-line .right .tool {
+  width: 1.84rem;
+}
+.transport-line button .mark {
+  height: 1.18rem;
+  width: 1.18rem;
+}
+.transport-line [data-cmd='pause'] .mark {
+  stroke-width: 3.72;
+}
+.transport-line [data-cmd='pause'] {
+  color: var(--gold);
+}
+#speed {
+  min-width: 3.17rem;
+  justify-content: center;
+  text-align: center;
+}
+#duration {
+  font-size: max(0.7rem, 10px);
+}
+#camera {
+  width: 7.73rem;
+  gap: 0.51rem;
+  justify-content: flex-end;
+}
+.seeker {
+  position: relative;
+  flex: 1;
+  pointer-events: auto;
+  min-width: 4rem;
+}
+.track,
+.track i {
+  height: 3px;
+  position: absolute;
+  inset: -1px 0 auto;
+  background: #bac6ce66;
+}
+.track i {
+  transform-origin: left;
+  background: #f7d699;
+  top: 0;
+}
+#chapter-ticks b,
+#chapter-ticks em {
+  position: absolute;
+  top: -0.7rem;
+  height: 0.48rem;
+  width: 0.27rem;
+  transform: translateX(-50%);
+  background: #ede1bc85;
+}
+#chapter-ticks b.down {
+  background: #fc835d;
+}
+#chapter-ticks b.reboot {
+  background: #d0b188;
+}
+#chapter-ticks b.recall,
+#chapter-ticks b.revive {
+  background: #6dd7b4;
+}
+#chapter-ticks b.phase {
+  background: #ffd577;
+  height: 0.7rem;
+  top: -0.92rem;
+}
+#chapter-ticks em {
+  width: 2px;
+  height: 0.74rem;
+  top: -0.35rem;
+  background: #ffe5b9;
+}
+#chapter-names button {
+  position: absolute;
+  top: 0.45rem;
+  color: #fff1d8da;
+  font: 500 0.62rem/1.5 var(--mono);
+  letter-spacing: 0.054em;
+  text-transform: uppercase;
+}
+#chapter-names button:hover {
+  color: #fff4a9;
+}
+#chapter-names button:last-child {
+  transform: translateX(-35%);
+}
+#chapter-names button:first-child {
+  transform: none;
+}
+#seek {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  left: -6px;
+  top: -0.72rem;
+  right: 0;
+  height: 1.36rem;
+  width: calc(100% + 12px);
+  background: none;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  outline: 0;
+}
+#seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #ffedc3;
+  transform: rotate(45deg);
+  width: 11px;
+  height: 11px;
+  border: 1px solid #553f22;
+  box-shadow: 0 0 6px #ffbb7666;
+}
+#seek::-moz-range-thumb {
+  background: #ffedc3;
+  transform: rotate(45deg);
+  width: 11px;
+  height: 11px;
+  border: 1px solid #553f22;
+  box-shadow: 0 0 6px #ffbb7666;
+}
+#stage[data-phase='end'] #thumb-preview {
+  display: none;
+}
+#thumb-preview {
+  position: absolute;
+  bottom: 1.31rem;
+  transform: translateX(-50%);
+  background: #0e171ce8;
+  padding: 0.43rem 0.61rem;
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+.live {
+  color: #89ddc6;
+}
+#reviews {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #051317d4, #04080bf0);
+  padding: 1.41rem 0 calc(var(--foot) + 1.24rem);
+  pointer-events: auto;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#reviews.failed {
+  background: radial-gradient(ellipse at center, #231611e0, #09090ef5);
+}
+.debrief {
+  width: min(83vw, 65rem);
+  text-align: center;
+  max-width: 100%;
+}
+.debrief h1 {
+  margin: 0.71rem 0 1.45rem;
+  font-size: 4.38rem;
+  line-height: 1.03;
+}
+.count,
+.stages {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.count {
+  margin: 0 auto 1.37rem;
+  max-width: 56rem;
+}
+.count div {
+  display: flex;
+  flex-direction: column;
+}
+.count span,
+.debrief th,
+.stages b {
+  font: 500 0.7rem/1.55 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.count strong {
+  font: 500 1.84rem/1.35 var(--title);
+}
+.count div:first-child strong {
+  color: var(--aqua);
+  font-weight: 600;
+}
+.table-wrap {
+  overflow: auto;
+  touch-action: pan-x;
+}
+.debrief table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  background: #0d1619a8;
+  border: 1px solid var(--line);
+}
+.debrief th,
+.debrief td {
+  padding: 0.48rem 1.04rem;
+}
+.debrief tr {
+  border-bottom: 1px solid var(--line);
+}
+.debrief td {
+  font: 500 0.93rem/1.23 var(--mono);
+}
+.debrief td:first-child,
+.debrief th:first-child {
+  text-align: left;
+  min-width: 12.28rem;
+  width: 24%;
+}
+.debrief td b {
+  font: 700 0.93rem var(--sans);
+  overflow-wrap: anywhere;
+}
+.debrief td span {
+  display: block;
+  color: #c0c5c4;
+  font: 0.78rem var(--sans);
+}
+.stages {
+  margin: 2.02rem 0 1.55rem;
+  gap: 0.29rem;
+}
+.debrief .diagnose {
+  display: flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0;
+  margin-top: 0.27rem;
+  min-height: 1.16rem;
+  font: 500 0.71rem/1 var(--mono);
+  color: var(--gold);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.debrief .diagnose .mark {
+  width: 1rem;
+  height: 1rem;
+}
+.stages button.visited {
+  min-height: 0;
+  letter-spacing: 0;
+  border: 0;
+  background: transparent;
+  text-transform: none;
+  font: inherit;
+}
+.stages button.visited:hover,
+.debrief .diagnose:hover {
+  color: #fff;
+  border-color: var(--aqua);
+}
+.stages button.visited:hover b {
+  color: var(--aqua);
+}
+.stages div,
+.stages button.visited {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+  border-top: 2px solid var(--line);
+  padding: 0.52rem 0.41rem 0 0;
+  opacity: 0.61;
+}
+.stages .visited {
+  opacity: 1;
+  border-top-color: var(--gold);
+}
+.stages span {
+  font: 0.79rem var(--mono);
+}
+.review-foot {
+  display: flex;
+  align-items: center;
+  gap: 1.21rem;
+}
+.review-foot span {
+  margin-right: auto;
+}
+.review-foot button {
+  min-height: 2.94rem;
+}
+@media (max-width: 1030px) {
+  .debrief {
+    width: 90vw;
+  }
+  .debrief th,
+  .debrief td {
+    padding: 0.4rem 0.57rem;
+  }
+  .debrief h1 {
+    font-size: 3.3rem;
+    margin: 0.29rem 0 0.77rem;
+  }
+  .stages {
+    margin: 1.16rem 0;
+  }
+  .count {
+    margin-bottom: 1.03rem;
+  }
+  #chapter-names {
+    display: none;
+  }
+  .transport-line {
+    bottom: 0;
+    gap: 1rem;
+  }
+}
+@media (max-width: 800px) {
+  .transport-line .left,
+  .transport-line .right {
+    gap: 0.29rem;
+  }
+  #camera {
+    width: 2.17rem;
+  }
+  #camera span {
+    display: none;
+  }
+  .stages div {
+    flex-direction: column;
+    gap: 0.33rem;
+  }
+}
+@media (max-width: 590px) {
+  .debrief .count {
+    gap: 0.71rem;
+  }
+  .debrief .count strong {
+    font-size: 1.39rem;
+  }
+  .debrief .count span {
+    font-size: 0.64rem;
+  }
+  .stages,
+  .review-foot span,
+  .debrief .cap button.secondary {
+    display: none;
+  }
+  .review-foot {
+    justify-content: center;
+    margin-top: 1.21rem;
+  }
+  .debrief h1 {
+    font-size: 2.83rem;
+    margin: 1rem 0 1.33rem;
+  }
+  .transport-line {
+    gap: 0.81rem;
+  }
+  .transport-line [data-cmd='rewind'],
+  .transport-line > .cap {
+    display: none;
+  }
+  #speed {
+    min-width: 2.39rem;
+  }
+  #duration {
+    font-size: 0.75rem;
+  }
+  #chapter-ticks b {
+    width: 2px;
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  .debrief h1 {
+    font-size: 2.7rem;
+    margin: 0 0 0.45rem;
+  }
+  .count {
+    margin: 0 auto 0.73rem;
+  }
+  .stages {
+    display: none;
+  }
+  .review-foot {
+    margin-top: 0.97rem;
+  }
+}
+
+/* The analytic view gets a full-width, annotated timeline. In the
+   watching view the rail is a small, shared transport for all cameras. */
+#stage.replay[data-inspect],
+#stage.replay[data-phase='end'] {
+  --foot: 4.35rem;
+}
+#stage:not([data-inspect], [data-phase='end']) #transport {
+  width: min(94vw, 63rem);
+  margin: 0 auto;
+  bottom: 0.51rem;
+  background: linear-gradient(90deg, transparent, #07121ad4 7%, #081017b8 88%, transparent);
+  text-shadow: var(--text-shadow);
+}
+#stage.global #transport {
+  width: min(92vw, 41rem);
+}
+#stage:not([data-inspect], [data-phase='end']) .transport-line {
+  inset: 0 var(--pad);
+  gap: 0.99rem;
+  height: auto;
+}
+#stage:not([data-inspect], [data-phase='end']) .transport-line :is(.left, .right) {
+  gap: 0.54rem;
+}
+#stage:not([data-inspect], [data-phase='end']) .track,
+#stage:not([data-inspect], [data-phase='end']) .track i {
+  height: 2px;
+}
+#stage:not([data-inspect], [data-phase='end']) :is(#chapter-ticks b, #chapter-names) {
+  display: none;
+}
+#stage:not([data-inspect], [data-phase='end']) #chapter-ticks em {
+  width: 1px;
+  opacity: 0.8;
+  height: 0.52rem;
+  top: -0.26rem;
+}
+#stage:not([data-inspect], [data-phase='end']) #camera {
+  width: auto;
+}
+.transport-line .right .analysis-toggle {
+  color: var(--gold);
+  margin-inline: 0.29rem;
+}
+#stage:is(.replay, .global) :is(#transport, #tools) {
+  transition: opacity 0.25s;
+}
+#stage:is(.replay, .global)[data-idle] :is(#transport, #tools):not(:hover, :focus-within) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+#stage:is(.global, .replay):not([data-inspect])
+  :is(#plating, #buttons, #offer, #orders, #radar, #objective, #loads, #brief) {
+  display: none;
+}
+#stage:is(.global, .replay):not([data-inspect]) #commitment {
+  position: static;
+  transform: none;
+}
+#stage:is(.global, .replay):not([data-inspect]) #cast-status span {
+  font: 600 1.17rem/1.3 var(--title);
+  color: var(--parchment);
+  letter-spacing: 0.06em;
+  padding-bottom: 0.36rem;
+  text-shadow: var(--text-shadow);
+}
+#stage:is(.global, .replay):not([data-inspect]) #midline {
+  bottom: calc(var(--foot) + 1.5rem);
+}
+#stage:is(.global, .replay):not([data-inspect]) .soft-ground {
+  background: linear-gradient(0deg, #050d1160, transparent 12%);
+}
+#stage:is(.global, .replay).hide-ui #frame {
+  cursor: none;
+}
+@media (max-width: 1030px) {
+  .transport-line .analysis-toggle span {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  #stage:not([data-inspect], [data-phase='end']) #transport {
+    width: 100%;
+    bottom: 0;
+    background: linear-gradient(0deg, #050b11d4, #050b1177 83%, transparent);
+  }
+  #stage:not([data-inspect], [data-phase='end']) .transport-line {
+    gap: 0.51rem;
+    inset-inline: 0.61rem;
+  }
+  #stage:not([data-inspect], [data-phase='end']) .transport-line :is(.left, .right) {
+    gap: 0.11rem;
+  }
+  .transport-line .right .analysis-toggle {
+    margin: 0;
+  }
+}
+@media (max-width: 480px) {
+  .transport-line [data-cmd='hud'] {
+    display: none;
+  }
+  #stage .transport-line {
+    inset-inline: 0.39rem;
+    gap: 0.37rem;
+  }
+}

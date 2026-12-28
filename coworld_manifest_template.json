@@ -1,0 +1,954 @@
+{
+  "tags": [
+    "real-time",
+    "cooperative",
+    "action-rpg",
+    "three-player"
+  ],
+  "game": {
+    "name": "expedition",
+    "owner": "Expedition",
+    "description": "Three independent pilots share one score in a cooperative action RPG. Salvage equipment, survive two nights and bring down a failing installation. When a partner falls, who turns back?",
+    "player_runtime": "platform-hosted",
+    "runnable": {
+      "type": "game",
+      "image": "{{GAME_IMAGE}}",
+      "resources": {
+        "requests": {
+          "cpu": "1",
+          "memory": "512Mi"
+        }
+      },
+      "run": [
+        "/opt/game/expedition"
+      ]
+    },
+    "protocols": {
+      "player": {
+        "type": "text",
+        "value": "# Pilot protocol v1\n\nOne Linux AMD64 container controls one seat for one expedition. Connect to the complete `COWORLD_PLAYER_WS_URL` supplied by the runner. It includes your seat and credential. Keep it private. Use UTF-8 WebSocket text frames. Disable compression and the client's keepalive timeout. In Python, `websockets.asyncio.client.connect(url, compression=None, ping_timeout=None, proxy=None)` works with websockets 15.0.1. The game answers control-frame pings. Stop on `final` or socket close. No HTTP login, game imports, rendering or external services are required.\n\n## First episode\n\n1. On `selection`, send `{\"class\":2,\"ready\":true}` once. This picks Ranger. To respect the assigned role, use `message[\"classes\"][message[\"slot\"]]`. Optional `boss` votes for 0–5. `locked` overrides votes. The server also sends `names`, `profile`, `seconds` and a `roster` of connections, proposed classes and readiness. Selection may repeat. A disconnected or silent seat uses its assigned class unless it submitted a valid choice.\n2. On `observation`, read `slot`, `world` and `last`. Cache `info` from the first observation. The controlled construct is `world.team[slot]`. Reply once with the observed tick and your own action. Omit all other seats.\n3. Paced games also send `deployment` before the first decision (1.25 s) and `arrival` before the final encounter (5 s). These frozen frames contain only `world` and `info` beside the type. Send nothing. Accelerated runs skip both holds.\n4. On `final`, read `world.result` and `results.scores[slot]`, log your summary and exit. The final packet includes the original world information and complete results. Leave room for the connection to close gracefully.\n\nOne legal movement reply is\n\n```json\n{\"tick\":123,\"action\":{\"move\":[0.6,-0.8],\"sprint\":true,\"ping\":{\"kind\":\"route\",\"pos\":[72,-86]}}}\n```\n\nAn attack on a detected machine might be `{\"tick\":126,\"action\":{\"op\":\"primary\",\"target\":42}}`. Send `{\"tick\":129,\"action\":{}}` to wait. Replace each example tick and identifier with the current ones. Keep replying while busy or disabled.\n\n## Timing and limits\n\nThe simulation runs at 30 ticks per simulated second. One decision normally advances three ticks. Coordinates are `[east,south]` in metres. Angles use unit direction vectors. All durations are in ticks unless explicitly labelled otherwise. Seat, class, socket and enemy-kind indices start at zero.\n\n| Manifest variant | Profile | Input clock |\n|---|---|---|\n| `default` | `agent` | Full expedition, accelerated |\n| `compact` | `compact` | Short expedition, paced in real time |\n| `local` | `local` | Full expedition, paced in real time. Local use only |\n| `fixture` | `fixture` | Abbreviated certification expedition, accelerated |\n\nAccelerated rounds close as soon as every connected seat has answered or reached its deadline. Allow 1,000 ms at tick zero and aim to reply in **19 ms** thereafter, including transfer. Each seat has its own 3,200 ms reserve to absorb occasional scheduling stalls. It can spend 19 ms plus its remaining reserve, capped at 800 ms. Unused time refills that seat's reserve. An unanswered turn spends the full allowance. Five missed decisions after tick zero exhaust the silent seat's reserve. A shared guard also caps waits at 20 ms plus up to 9,600 ms saved across rounds. The guard refills by 20 ms per round and charges only the longest simultaneous wait. These limits concern elapsed time, independent of the simulation clock.\n\nPaced rounds normally use 100 ms per decision, shortened to recover from stalls with a minimum 10 ms window. Reply immediately. The game measures arrival at its socket task. A 10 Hz simulation decision rate can mean many more decisions per wall-clock second. Keep the hot path small. The default portable player request is 250 millicores and 256 MiB.\n\n* Send at most 2,048 bytes per text frame. Do not send arrays in place of named records. Use finite numbers and integer notation for IDs and ticks. No extra keys. Only send one decision per observation. Each delivered server message permits one reply. Unused replies can arrive in a batch after a stall and still face the original deadlines. Oversize frames and unsolicited bursts can close the connection.\n* The first on-time reply for the destination tick consumes the decision. Without an explicit lead, stale, duplicate and future ticks are ignored. Invalid JSON or a malformed decision consumes the window. Missing, disconnected, invalid and illegal decisions resolve to neutral movement and no new command. Already committed motion and attacks continue. A late action is never carried forward.\n* `last` is normally null. It reports `timeout`, `malformed`, `invalid` or a rule rejection such as `committed`, `energy`, `cooldown`, `target_not_detected`, `cannot_revive` or `no_site`. Failed attempts are diagnostics only.\n* Reconnect with the same URL if the transport drops during an episode. The next observation on a fresh connection carries `info`. Only the holder of the same credential can take over that seat. An authenticated browser has priority over an ordinary connection. Never open another seat.\n* The initial connection allowance comes from the runner. The supplied variants request 90 s, or 30 s for certification. After connection the default selection cap is 3 s for accelerated, 30 s for compact and 90 s for full local play. Accelerated games start early when ready. Live games leave time for a human to join.\n\n### Optional latency handling for paced games\n\nLocal and compact games accept an optional `lead` of 0, 1 or 2 **decisions**. Use 0 or omit it on a fast connection. For example, `{\"tick\":42,\"lead\":1,\"action\":{\"op\":\"dodge\",\"move\":[1,0]}}` reserves tick 45 using observation 42. Send one response per observed tick. Neither the source nor the destination can be used twice. A command must arrive by the end of its destination window. A lead creates one or two initial neutral decisions and adds input delay. Decreasing it requires skipping a reply to avoid a collision. Phase changes between expedition stages and disconnects clear reservations. The game checks legality at execution, including `equipment_changed` if the relevant sockets or trade changed. The resolved actions in the replay always use execution ticks. Never set a nonzero lead in accelerated games.\n\nPaced observations may include the seat's own `link_ms`, the most recent elapsed time from dispatch to receipt, including policy thinking. The browser measures the initial round trip during `deployment`. Clients may optionally send up to three small diagnostic probes per connection. For example, send `{\"echo\":1}` (index 1–3, at most 64 UTF-8 bytes) and expect `{\"type\":\"echo\",\"echo\":1}`. Only the sending seat receives it. There is no game action or decision to make in response. Normal WebSocket Ping/Pong also works.\n\n## Choose an action\n\nEvery field inside `action` is optional. Send only the fields you use. A rule violation rejects the **entire** reply, including movement and signalling.\n\n| Field | Meaning |\n|---|---|\n| `move` | World-space direction with components in [−1,1]. Lengths above one are normalised. Omission stops free movement. |\n| `sprint` | Boolean. While free to sprint, use energy for faster traversal. |\n| `op` | `idle` by default. Also `primary`, `secondary`, `skill`, `ultimate`, `dodge`, `jump`, `repair`, `revive`, `supply`, `recall` or `use`. A single command starts one commitment. |\n| `target` | Detected enemy **id**, never a list offset. Attacks aim at that machine at commitment. Without a target or point, use the nearest detected hull, or face forward if none. |\n| `aim` | Absolute point with both components within ±540. Replaces `target` for a weapon, secondary, skill or ultimate. Use for leading a moving machine. The weapon still has limited reach. |\n| `ally` | Seat 0–2. Required for `revive`, `supply`, `recall` and `give`. The Restorer's secondary defaults to the caster. |\n| `choose` | Accept `offer[0]` or `offer[1]`, or send 2 to pass. |\n| `socket` | With choice 0 or 1 and three occupied sockets, replace this slot instead of `replace`. |\n| `give` | Send the module in your indicated slot to `ally`. Cannot accompany `choose`. |\n| `ping` | Object with `kind` and `pos` within ±500. Kinds are `route`, `regroup`, `danger`, `help`, `burst`, `supply`. One active signal per pilot for five seconds. Updates within one second are ignored. |\n\n### Decide what is legal\n\nUse `idle` with movement, a signal or an inventory change while committed. Start an operation only with `hp > 0`, `busy == 0`, `stagger == 0` and `travel == null`. For ability `k` check `cd[k] == 0` and `energy >= cost[k]`. Read `cost` from the **current pilot**. It already includes installed modules. Indices 0–6 in `cost`, `cd` and `info.kits[slot]` are primary, secondary, skill, ultimate, dodge, jump and repair.\n\nFor example, a short defensive branch in Python might choose\n\n```python\ndef evade(pilot, direction):\n    free = pilot[\"hp\"] and not (pilot[\"busy\"] or pilot[\"stagger\"] or pilot[\"travel\"])\n    if free and pilot[\"cd\"][4] == 0 and pilot[\"energy\"] >= pilot[\"cost\"][4]:\n        return {\"op\": \"dodge\", \"move\": direction}\n    return {\"move\": direction}\n```\n\nUse a two-component vector in [−1,1] for `direction`. Decide **when** to call this branch from the contact times below. The default dodge covers the next ten physics ticks, the Duelist's covers thirteen. The first five are especially valuable to a Duelist. A jump needs two ticks to clear a low wave. Neither action cancels an existing commitment.\n\n* `dodge` takes the movement direction or current facing. `jump` allows steering. `repair` needs a kit and missing integrity. With a branch manifold (13) a damaged living ally within 13 m also qualifies. The kit restores 45% of your maximum integrity before modules. A repair injector (6) raises that to 60%.\n* `revive` needs a kit and a disabled pilot within 4.8 m. In either night or the final encounter the target must have `revives < 2`. Daytime has no such cap. Stay within 5.5 m at release, 49 ticks later or 28 with module 6. A restart restores half integrity and 60 energy. On a daytime shutdown, `move` still drives the emergency chassis. A pending valid rescue delays automatic reboot.\n* `supply` with `ally` passes one kit after 12 ticks. Both pilots must be alive, the giver must have a kit and `gift_cd == 0`, and the receiver must have fewer than four kits. Stay within 9 m. A successful handoff starts a 90-tick transfer cooldown. Watch for `supply` or `missed_supply`. Kit transfers and equipment gifts cannot be combined.\n* `use` connects to a fresh station, cache or rail within 5 m during daylight. If interaction radii overlap, the first matching site in survey order is used. A cache or station fires at tick 12 of the cast. Alternatively, use `recall` with `ally` at a fresh station for a remote restart after 72 ticks. This spends the station on that pilot, saves one kit and skips area repair. The target can be anywhere on the map, disabled and off a rail. Remain within 6 m until release and finish before nightfall. Check `recall` and `missed_recall`. Omit `give`.\n* Local interactions require at most 4 m of vertical separation. A rider stays committed to the flight, even through nightfall or shutdown. Wait for touchdown before attempting a restart.\n* For a transfer, both pilots must be online, off a rail, within 9 m and on compatible levels. Check `gift_cd == 0`. The recipient cannot already have the item. With a full recipient, `give` creates `trade = {from,slot,item,until}` on that seat. Send `give` back to `from` with a compatible item on a later decision to accept. Moving apart, expiration, shutdown or changing the promised item cancels the offer. A failed swap never becomes a donation.\n* Equipment and transfers bind to the observed rack. Costs and strike effects use the loadout at the beginning of the cast. The new module applies to subsequent casts. Inspect the next observation for actual outcomes. Do not assume a simultaneous order will settle a contested item.\n\n## Interpret the radio\n\n`info` contains the final `classes`, `names`, `profile`, selected `boss`, its `weakness`, `hz`, `step`, `closing_ticks`, square-world half `extent`, `kits`, `sites`, `site_heights`, circular `obstacles` as `[x,z,radius]`, `bridges` along the spillways and elevated `causeways` as `[x,z,endX,endZ,drop]`. Each kit entry gives base `wind`, `active`, `recovery`, `cost`, `cd`, `reach`, `area`, `power` and `force`. The `native` array gives intrinsic affinity per class. `coupling` contains `residue`, `window` and bonus `force`.\n\nSite fields are `id`, `kind`, `pos`, `affinity`, initial `cleared` flag, optional regional `salvage` and `to`, the other end of a rail or null. A cache displays `stock`. `installation` identifies a machine type at a surveyed site. A camp with `grid` draws power from the heavy site with that ID until either is cleared. A rail has `launch_ticks` (51, 87 or 96). Travel is committed for that long. A flight through nightfall continues to the landing pad. Storm damage still applies. A disabled rider follows the arc while the team remains alive. Adjacent actions such as revival are possible again at touchdown. Use the current `world.cleared` list to skip spent sites.\n\n| World field | How to use it |\n|---|---|\n| `tick`, `stage`, `since`, `limit` | Current tick, stage ID, start tick and hard ending tick. The order is `day1`, `night1`, `day2`, `night2`, `prepare`, `final`. |\n| `storm` | `center`, `radius`, `remaining` in ticks, `closing` and `docked`. Each docked cargo unit gives the upcoming night boss nine seconds of damage reduction. During closure use `45 + 1175 × min(1,remaining / closing_ticks)²`. The fixture uses 65 in place of 1175. |\n| `team` | Three entries in seat order. Resources and positions are shared across the world. |\n| `enemies` | Living machines within 60 m of any living pilot, all public storm cargo, and all machines in the night or final encounter. Reacquire by ID each step. |\n| `hazards` | Announced threats from detected sources and footprints near any living pilot. |\n| `events` | Recent public effects with `kind` and `tick`. Use current state to make decisions even if the previous packet was missed. |\n| `supplies` | Short-lived repair drops listed as `[position,expiryTick]`. A damaged pilot within 3 m collects up to 24 integrity. |\n| `xp`, `level`, `cleared`, `bosses` | Shared experience, level, spent site IDs and defeated major machine kinds. |\n| `result` | Null while live. Ends in `victory`, `wipe` or `collapse`. |\n\nA pilot has `class`, `pos`, unit `face`, planar `velocity` in m/s, `height`, vertical `lift` and `drop` above the ground, `hp`, `max_hp`, `shield`, `energy`, `stability`, `kits`, `gear`, `replace`, `offer`, `trade`, `revives` used and `down` (positive when offline). `signal` is null or `[{kind,pos},expiryTick]`. `travel` is null or `[from,to,elapsedTicks]`. While airborne, `busy` is the remaining transit in ticks. `zone` is null or `[repairCentre,expiryTick,baseHeight,placedTick]`. Repair pulses reach 9 m within 5 m vertically. Releasing a Restorer primary inside 5 m spends a future pulse when more than 31 ticks remain. A personal `tether`, if present, gives `[clampEnemyId,anchor,freeRadius,releaseTick]`. Beyond that radius the clamp reels up to 0.53 m per tick until broken or released. `impulse`, if present, is the remaining displacement vector from a push or pull. The motion consumes up to 0.95 m each tick, even if blocked.\n\n`fatigue` is the remaining delay before energy recovery. At zero, a pilot outside guard regains one energy on even ticks. A primary delays it 11 ticks, a special or ultimate six, an evade 24 and a jump or repair eight. Sprinting extends the delay. `hit` and `evaded` are the last damage and dodge-start ticks. `busy`, `stagger`, `guard`, `counter`, `invuln`, `gift_cd` and the seven `cd` entries count down. An active `cast` lists `op`, `elapsed`, `wind`, `active`, `total`, `target`, `ally`, unit `aim` and committed point `pos`. On `use` or `recall` the cast target is a site ID.\n\nFor each machine, read `id`, `kind`, optional origin `site`, `pos`, `height`, `face` of its plating, weapon `aim`, `radius`, `aggro`, `focus` seat, `hp`, `max_hp`, `stability`, `max_stability` and `hit` tick. `clear[slot]` tests a firing lane for your class, including melee height or ballistic arc. It does not test weapon range. Approximate range with distance to centre minus radius. Shots and sweeps can miss a moving target.\n\n* `pattern` and `timing` are null or the announced attack name and `[startTick,releaseTick]`. `charge` counts down to the end of windup. For example, a tractor pull hits 12 ticks before this date and the burst follows nine ticks after it. `locked` counts the remaining commitment before free steering. `cooldown` counts down to another possible attack. Stagger and transformation can interrupt this cycle. Follow each hazard's own schedule.\n* `phase` is 1 or 2. `change` is the invulnerable reconfiguration countdown. `break_left` is remaining stagger time. `vulnerable`, `mark` and `support` are remaining exposure, targeting mark and incoming-damage reduction.\n* `affinity` is the weak channel. `state` holds three residual durations in thermal, electrical, kinetic order. `state_by` identifies the latest contributor per channel. Ignore entries whose duration is zero. A value of 3 denotes no pilot.\n\nAdditional fields appear only when relevant.\n\n| Machine field | Meaning |\n|---|---|\n| `vanes` | Optional twelve-bit armour mask. Measure the bearing **from the enemy to the pilot**. Bit 0 faces east, bit 3 south. Choose the nearest multiple of 30 degrees. Set sectors leave only 36% power and 40% pressure. At a camp, stagger an escort to open its three segments. The sphere has a separate lens mechanism below. The mask disappears when all shutters withdraw. |\n| `grid` | Pair `[liveLinks,dischargeCountdown]`. Linked camp leaders fire auxiliary strikes. Each connected camp reduces damage against its regional heavy by 16% outside stagger. |\n| `tow` | Cargo `[departureTick,dockTick]`. The cable advances while the load is staggered. Destroy the load by the second date to stop delivery. |\n| `orbit`, `relays` | Monolith satellite positions during phase one. In phase two, target the three active modules by ID. The `relays` array marks fallen module locations in kind order, with null for an empty socket. |\n| `hull`, `contact` | Grounded carrier polygon and the nearest hull point from each seat. Use distance to `contact[slot]` directly. Do not subtract the radius again. Path around the boundary. |\n| `vent` | `[position,radius,expiryTick]`. Strike from a bearing where your contact point falls inside to receive ×1.38 power and +12 pressure. |\n| `rolled` | Distance travelled by the rolling vault in metres. |\n\n### Threat geometry\n\nA hazard has an `id`, source machine ID `source`, `pattern`, `shape`, planar `a` and `b`, `radius`, `inner`, `start`, `impact`, `end`, `damage` before mitigation, `affinity` and `pull` in metres toward `a` (negative pushes away). `bound`, where present, tracks that seat until impact. The window includes both endpoints. A normal footprint can hit once per seat. Pools pulse every 18 ticks.\n\n| Shape | Contact test |\n|---|---|\n| `disk`, `pool`, `low`, `share` | Distance from `a` at most `radius`. Flying more than 0.68 m over the floor avoids low waves and pools. A share overload uses the grounded group at release. |\n| `ring` | Distance between `inner` and `radius`. |\n| `fan` | In radius and dot product of the unit direction from `a` to you with direction `b` at least `inner`. |\n| `line` | Distance to the segment from `a` to `b` at most `radius`. For `rush`, `crossing` and `tension`, test only the portion swept between the previous and current tick during linear travel from `impact` through `end`. |\n\n### Moving parts\n\nA shape may have one of the following specialisations. Start with a short horizon and recompute each decision. Tick intervals include the last tick.\n\n* `front = [from,to]` overrides the radius test. The crest moves out or in. At tick `t` between `impact` and `end` use `f = (t-impact)/max(1,end-impact)`. Contact requires `abs(distance(pos,a) - (from+(to-from)*f)) <= inner`. This is the band half-width. An `echo` gives the ID of the original front. The returning wave is a new threat. Watch for the restart wave near the end of major stagger windows.\n* For `sweep = [from,to]` interpolate the two points with the same `f`. Normalise the direction from `a` to this interpolated point, then extend to the full original distance from `a` to `from`. Test distance to the segment from `a` to that tip. The received `b` is the current tip. Linear interpolation alone shortens the arm and misses contacts near its edge.\n* `guide = [seat,lockTick]` tracks the chosen pilot until the lock date. A `haul = [seat,otherSeatOrNull,lockTick]` follows two pilots or one pilot and a fixed end. Draw this chain across the engine before lock to catch it. Step clear once the line holds.\n* `beam` identifies an interceptable beam. `screen = [seat,point]` marks the current nearest guard interception. Other pilots at least 0.8 m beyond that point along the beam and within 4 m of the guard's height can shelter. Recheck the guard and its remaining duration on every observation.\n* On the open sphere, `pattern=\"lens\"` is a 150° fan. The five closed sectors in `vanes` face the fan. The single opposite sector is `port` (0–11, measured like `vanes`). An unbroken sphere charging this fan accepts a direct primary hit **from this sector** between `start + 9` and `impact` inclusive. Position at contact matters. Aim for the middle of the sector to allow for movement and rounded observations. Glancing shell blasts do not count. Success emits `short`, cancels this fan, removes up to 10% of maximum stability and grants at least 53 ticks of exposure. The simultaneous low wave is independent.\n* On other patterns `port` is an outlet index. `feed` is the ID of a machine powering the hazard. An interrupted attack can vanish before release. Projectiles and active pools can outlast their source. `pull` adds a signed impulse toward `a` at contact. For the tractor pattern the first disk pulls and the delayed, smaller disk bursts.\n\nHere is a standalone check for the first possible contact with a moving front at a fixed point.\n\n```python\nfrom math import dist\n\ndef wave_arrival(threat, pos, tick):\n    first, last = threat[\"impact\"], threat[\"end\"]\n    start, stop = threat[\"front\"]\n    r = dist(threat[\"a\"], pos)\n    for t in range(max(first, tick + 1), min(last, tick + 60) + 1):\n        crest = start + (stop - start) * (t - first) / max(1, last - first)\n        if abs(r - crest) <= threat[\"inner\"]:\n            return t - tick\n    return None\n```\n\nThis assumes the pilot stays still and the drive stays active. Projecting movement, looking for a safe landing and predicting whether a partner will interrupt the source are useful next improvements.\n\n### Identifier key\n\n* Classes 0–5 are Vanguard, Duelist, Ranger, Artillerist, Conduit, Restorer. Affinities 0–2 are thermal, electrical and kinetic. See the field manual for equipment IDs.\n* Regional order is Precipia, HEV-128B, Soots, Monuma. Ordinary machines 0–11 occur in groups of three in that order. Camp leaders are 12–15, field machines 16–19 and night machines 20–31, three per region.\n* Final kinds 32–37 correspond to boss selections 0–5. Kinds 38–40 are separated orbital relays, 41–42 are dreadnought batteries and 43 is an auxiliary vault. Kinds 44 and 45 carry relief loads, 46 is a clamp and 47–50 are alternate regional heavy installations. Kind 51 is a return spool. Check each site’s `installation` field.\n\nIn the rolling vault fight, each uncut clamp leaves a return spool at the vault's departure point. It retains the clamp's remaining integrity and rises for 18 ticks. There can be two. The third unwinds the oldest. Watch `tripline`, a tracking line with `guide`. A second line with `feed` comes from the partner drum 16 ticks later. Use `feed` when present to identify the physical drum at `a`. Breaking either end cancels the second line.\n\nA Vanguard or Duelist in the lane can destroy its drum from a distance. During `lock < tick <= impact`, an attack must be active, with its aim facing the drum (dot product at least 0.36). A brace counts and an active ultimate covers all directions. Watch `shear` with the pilot and hazard IDs. Rolling the vault over a spool instead produces `overrun` and exposes the vault for 61 ticks.\n\nThe game sends no seed, unseen spawn list or future random choices during play. Write your own loop in any language. A local validator can use `actions.schema.json` for pilot messages and `messages.schema.json` for received frames. The built Coworld includes both under **Action schema** and **Observation schema**."
+      },
+      "global": {
+        "type": "text",
+        "value": "# Spectator and replay interfaces v1\n\nThe browser spectator at `/client/global` connects to the read-only `/global` WebSocket. No seat credential is needed. The server answers Ping with Pong. Send no game actions. A slow spectator may skip frames without slowing the episode.\n\n| Text message | Meaning |\n|---|---|\n| `waiting` | The roster has not formed. |\n| `selection` | Shows the same proposed roster and configuration as the pilots, without a controlled slot. |\n| `deployment` | Paced games show the public tick-zero view and `info` for 1.25 seconds while clients prepare the scene. |\n| `observation` | Carries `world` as documented in the pilot protocol. `info` refreshes at tick zero and every 60 ticks. Wait for it if joining in progress. |\n| `arrival` | Carries `world` and `info` at the start of the real-time final introduction. The clock stays frozen for five seconds. |\n| `final` | Includes `world`, `info` and `results`. Scores and diagnostics follow slot order. |\n\nThe live radio combines detections around living teammates. It omits future encounters, random state, unobserved machines, private decisions and credentials. The seed is released in the final results.\n\nFollow a pilot with 1, 2 or 3. Cycle between following, director and overhead cameras with V. Drag to orbit, scroll to zoom and open the map with M. Time continues during live inspection. Overhead view reveals the ground beneath large machines, with the collision footprint, crew positions and facing visible through the hull. Use **O** to toggle this view's cutaway.\n\n## Playback\n\nLaunch `coworld replay dist/coworld_manifest.json PATH_TO_REPLAY` using the matching build. The static viewer accepts a URL in `#replay=` or `?replay=`. The archive is a gzip-compressed JSON record with `version`, `setup`, seat-ordered `actions`, `checkpoints` and `results`. Action group `n` starts at simulation tick `3n`. The 150 display ticks of the final approach have no action records.\n\nThe viewer compiles the same rules to WebAssembly at build time. It checks the complete recording before playback, caches 10-second intervals and reconstructs intermediate states on demand. A missing or mismatched checkpoint stops playback. Timing and network counters are measured annotations. The game-state checksum detects divergence and does not authenticate the file.\n\nUse Space for pause, the slider or arrows to seek, comma and period to step decisions and brackets to change speed. Select a stage or event to inspect the preceding action. Playback loops after the summary unless held. The viewer labels each pilot with its episode identity and sends loading, phase, ready or error messages to the Coworld parent frame.\n\nThe compact playback bar recedes when idle. Pointer movement restores it. **U** switches to cinematic framing and keeps policy identities on screen. Use **N** for the detailed decision view, including the event track and map.\n\n### Revisit a local view\n\nOn the loopback launcher, pause and drag in Follow mode to orbit the selected pilot. The camera keeps that direction while paused. Open the trace with **N**, then use **Local link** to open or copy the same decision, pilot and viewing direction. The camera still corrects for obstructions and window size. After playback resumes it returns to tracking.\n\nBookmarks on the launcher use `seat` 0–2, `view` of `track`, `director` or `overview`, and `tick` in authoritative ticks. `at` instead addresses the viewer playhead in thirtieths of a second including the arrival. Use `hold=1` for a paused view. An optional `pose` in Follow mode supplies yaw and pitch in radians, then boom length in metres, separated by commas. The viewer ignores out-of-range poses. Add `trace=trial&test=repair,same,60` to try a repair while preserving movement for that order, followed by the next recorded orders for a total of six seconds. Only menu choices are recognised. Hosted URLs and file drops do not expose a local bookmark.\n\n### Follow a shutdown\n\nSelect a pilot's last shutdown in the debrief to return to the preceding decision. **N** opens the decision trace. The upper plot shows twelve seconds of integrity, energy and stability, with the current evasion reserve drawn as a dotted line. Click the plot or a row to seek. Use **Pressure** for damage and transport faults, **Gear** for commitments and transfers, **Team** for interactions and **JSON** for the resolved command. Seat labels 01–03 correspond to protocol indices 0–2. In the Team view, look for `shunt` on a fallen relay, `snag` when a chain catches, `short` when a primary hit cancels the lens, `shear` when a pilot cuts a cable and `overrun` when a rolling vault crushes a spool.\n\n**Try order** pauses playback. Replace one command with a preset, preserving recorded movement or turning relative to that vector. When stationary, turns use facing. Attacks reuse a recorded weapon target or aim point when available. Review the exact submitted JSON beneath the table. The two rows show ending integrity and energy, the selected pilot's damage taken and dealt, and team shutdowns within the sample.\n\nThe viewer clones a verified checkpoint, advances to that tick and compares the next one, two, four or six simulated seconds (10 decisions per second). The default is two seconds. The local launcher's **Local link** remembers the proposed action, direction and comparison length. The trial runs without policies. Everyone follows the subsequent resolved commands. If a later command becomes illegal, it falls back to idle and the comparison shows the count and first cause. An illegal replacement is rejected. Each path stops on termination or at the end of the last input group. An active branch at the cutoff establishes only that it reached that boundary. The result, playhead and recorded orders are unchanged.\n\n### Read a recording\n\n* Use a reader matching the **exact game build**. Loading is bounded to 32 MiB before and after decompression. Version 1 describes the envelope. It does not promise that different game editions simulate identical physics.\n* `fallbacks` contains one list per seat of `{tick, count, reason}` for missing or rejected orders. Counts are in decisions. The corresponding action is a legal idle. No rejected payload is stored. A timed-out command that arrived late can affect both counters.\n* `checkpoints` are `[tick,stateChecksum]` at deployment, every 300 ticks and termination. A terminal decision may advance fewer than three ticks. `results.periods` counts actual simulated ticks in each stage. `timing` measures wall time, with `simulation_us` counting time in the rules loop, `play_ms` the active session and `startup_ms` the server's pre-game interval. External scheduling, image pulls and runner teardown require separate measurement.\n* In the source package `node tools/try-order.mjs PATH_TO_REPLAY 0 300 '{\"op\":\"jump\"}' 20` tests any single action. Use the true seat, decision tick and a horizon of 1–60 decisions. `tools/episode-reader.mjs` exposes verified frame access, a journal index, decision windows and trials. These are offline diagnostics. There is no live player or spectator command to read future inputs."
+      }
+    },
+    "config_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "players": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "tokens": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "boss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "profile": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "compact",
+            "local",
+            "fixture"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "selection_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90
+        },
+        "player_connect_timeout_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180,
+          "default": 180
+        }
+      },
+      "required": [
+        "players",
+        "tokens",
+        "classes",
+        "profile"
+      ],
+      "additionalProperties": false
+    },
+    "results_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "x-display": {
+            "label": "Shared expedition score",
+            "per_seat": true,
+            "higher_is_better": true
+          }
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "victory",
+            "collapse",
+            "wipe"
+          ],
+          "x-display": {
+            "label": "Outcome"
+          }
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "day1",
+            "night1",
+            "day2",
+            "night2",
+            "prepare",
+            "final"
+          ],
+          "x-display": {
+            "label": "Stage reached"
+          }
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 0,
+          "x-display": {
+            "label": "Simulated duration",
+            "unit": "ticks at 30 Hz"
+          }
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "profile": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "compact",
+            "local",
+            "fixture"
+          ],
+          "x-display": {
+            "label": "Pacing profile"
+          }
+        },
+        "boss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "x-display": {
+            "label": "Selected encounter ID"
+          }
+        },
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "x-display": {
+            "label": "Chassis ID",
+            "per_seat": true
+          }
+        },
+        "xp": {
+          "type": "integer",
+          "minimum": 0,
+          "x-display": {
+            "label": "Shared experience"
+          }
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "x-display": {
+            "label": "Crew level"
+          }
+        },
+        "defeated": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "x-display": {
+            "label": "Night and final machines defeated"
+          }
+        },
+        "progress": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "x-display": {
+            "label": "Peak damage fraction on current main machine"
+          }
+        },
+        "alive": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "x-display": {
+            "label": "Active at end",
+            "unit": "pilots"
+          }
+        },
+        "cleared": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "tick",
+              "kind"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "encounters": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "stats": {
+                "type": "object",
+                "properties": {
+                  "damage": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "taken": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "repairs": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "prevented": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "ally_prevented": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "activations": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "revives": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "recalls": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reboots": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "downed": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "staggers": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "punish": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "combos": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "couplings": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "taps": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "supplied": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "gifts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "evades": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "kits": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "movement": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "acted": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "pings": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rewards": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "ally_repairs": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "swaps": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "openings": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "shared": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "interrupts": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "damage",
+                  "taken",
+                  "repairs",
+                  "prevented",
+                  "ally_prevented",
+                  "activations",
+                  "revives",
+                  "recalls",
+                  "reboots",
+                  "downed",
+                  "staggers",
+                  "punish",
+                  "combos",
+                  "couplings",
+                  "taps",
+                  "supplied",
+                  "gifts",
+                  "evades",
+                  "kits",
+                  "movement",
+                  "acted",
+                  "pings",
+                  "rewards",
+                  "ally_repairs",
+                  "swaps",
+                  "openings",
+                  "shared",
+                  "interrupts"
+                ],
+                "additionalProperties": false
+              },
+              "hp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gear": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 15
+                }
+              }
+            },
+            "required": [
+              "stats",
+              "hp",
+              "kits",
+              "gear"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "checksum": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "network": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "connections": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "disconnects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "actions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "timeouts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "absent": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "invalid": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "late": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "illegal": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sent_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "received_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "elapsed_us": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max_us": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "p50_us": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "p95_us": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "p99_us": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "connections",
+              "disconnects",
+              "actions",
+              "timeouts",
+              "absent",
+              "invalid",
+              "late",
+              "illegal",
+              "sent_bytes",
+              "received_bytes",
+              "elapsed_us",
+              "max_us",
+              "p50_us",
+              "p95_us",
+              "p99_us"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "timing": {
+          "type": "object",
+          "properties": {
+            "paced": {
+              "type": "boolean"
+            },
+            "simulation_us": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "play_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "startup_ms": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "paced",
+            "simulation_us",
+            "play_ms",
+            "startup_ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores",
+        "outcome",
+        "stage",
+        "ticks",
+        "seed",
+        "profile",
+        "boss",
+        "classes",
+        "xp",
+        "level",
+        "defeated",
+        "progress",
+        "alive",
+        "cleared",
+        "timeline",
+        "periods",
+        "encounters",
+        "players",
+        "checksum",
+        "network",
+        "timing"
+      ],
+      "additionalProperties": false
+    },
+    "log": {
+      "objective": "Disable both night machines and the selected final installation. All three pilots share one score. A wipe ends the expedition.",
+      "agent_label_field": "agent",
+      "panels": [
+        {
+          "title": "Expedition",
+          "kinds": [
+            "stage",
+            "launch",
+            "storm",
+            "clear",
+            "level",
+            "boss",
+            "phase",
+            "victory",
+            "wipe",
+            "collapse"
+          ]
+        },
+        {
+          "title": "Storm cargo",
+          "kinds": [
+            "dispatch",
+            "recover",
+            "dock"
+          ]
+        },
+        {
+          "title": "Rescue and repair",
+          "kinds": [
+            "damage",
+            "down",
+            "revive",
+            "recall",
+            "missed_recall",
+            "reboot",
+            "heal",
+            "refill"
+          ]
+        },
+        {
+          "title": "Equipment and supplies",
+          "kinds": [
+            "offer",
+            "equip",
+            "module",
+            "pass",
+            "salvage",
+            "propose",
+            "exchange",
+            "transfer",
+            "supply",
+            "missed_supply",
+            "retained"
+          ]
+        },
+        {
+          "title": "Team responses",
+          "kinds": [
+            "signal",
+            "shield",
+            "block",
+            "absorb",
+            "couple",
+            "induction",
+            "grounded",
+            "overload"
+          ]
+        },
+        {
+          "title": "Machine reactions",
+          "kinds": [
+            "echo",
+            "shunt",
+            "snag",
+            "taut",
+            "short",
+            "spool",
+            "unwind",
+            "tether",
+            "reel",
+            "detach",
+            "sever",
+            "shear",
+            "overrun",
+            "wreck"
+          ]
+        },
+        {
+          "title": "Contact",
+          "kinds": [
+            "strike",
+            "windup",
+            "auxiliary",
+            "impact",
+            "hit",
+            "evade",
+            "airborne",
+            "stagger",
+            "destroy",
+            "link"
+          ]
+        }
+      ]
+    },
+    "docs": {
+      "readme": {
+        "type": "text",
+        "value": "# Expedition\n\nThe last shift ended centuries ago. The capital still directs traffic through flooded streets. The dishes in the mountains are still tracking. Tonight they turn toward you.\n\n**Three pilots. Two nights. One shared score.** Choose a machine to bring down, then find the equipment to do it. Cross the canals of HEV-128B, ride a launch rail into Precipia or cut through the furnaces of Soots on the way to Monuma. The storm closes in whether the crew is together or scattered.\n\nA repair kit can keep you alive or restart a partner. At night a fallen pilot stays down until someone comes back. Lose the whole crew and the expedition ends. Defeat both night machines and the final installation to earn the maximum score of 1.\n\n## Fly with a crew\n\nChoose **Compact** for live play. Start with a Ranger, a Vanguard and a Restorer for a rail gun, a moving shield and a repair field. All six classes can fight on their own. Duplicate classes are allowed.\n\nOpen the map with **M**. Mark a camp that offers the core you need or follow a teammate’s call with **N**. Watch the storm forecast before you spend a kit or take a rail. Press **H** for the field manual. See **Browser controls** and **Planning guide** for more.\n\n## Build a pilot\n\nEach seat runs in an independent Linux AMD64 container and controls one construct over a WebSocket. Start with **Build a pilot**, the **Python starter** and **Pilot protocol**. Use the short **fixture** to test the connection, then run **default** for a full accelerated expedition with other policies. Reserve **local** for full-length real-time play on your own machine.\n\n## Watch a decision unfold\n\nFollow a seat with **1–3**, cycle cameras with **V** or press **U** for a clearer view. In a recording, pause with **Space** and step one decision with **,** or **.**. Press **N** for the decision trace. Find a shutdown and switch seats to see who could have reached the fallen pilot. **Try order** lets you try another action for up to six simulated seconds while the other recorded inputs stay fixed.\n\n## Change one seat\n\nWhat would make an unfamiliar pair of pilots more likely to survive? Keep the seed, encounter, classes and two partner policies fixed. Change when the third pilot abandons a detour to follow a route signal. Compare the shared score, nights survived and wins. Repeat across partner pairs and seeds. **Cooperation study** gives a baseline for this experiment."
+      },
+      "pages": [
+        {
+          "id": "starter",
+          "title": "Python starter",
+          "content": {
+            "type": "text",
+            "value": "```python\n\"\"\"A complete single-seat player. pip install websockets==15.0.1\"\"\"\n\nimport asyncio\nimport json\nimport math\nimport os\n\nfrom websockets.asyncio.client import connect\n\n\nasync def main():\n    async with connect(\n        os.environ[\"COWORLD_PLAYER_WS_URL\"], ping_timeout=None, compression=None, proxy=None\n    ) as ws:\n        selected = False\n        async for frame in ws:\n            m = json.loads(frame)\n            if m[\"type\"] == \"selection\" and not selected:\n                selected = True\n                await ws.send(json.dumps({\"class\": 2, \"ready\": True}))\n            elif m[\"type\"] == \"observation\":\n                w = m[\"world\"]\n                me = w[\"team\"][m[\"slot\"]]\n                action = {}\n                if me[\"hp\"]:\n                    x, z = me[\"pos\"]\n                    foe = min(\n                        w[\"enemies\"], key=lambda e: math.dist(me[\"pos\"], e[\"pos\"]), default=None\n                    )\n                    target = foe[\"pos\"] if foe else w[\"storm\"][\"center\"]\n                    edge = bool(foe and \"contact\" in foe)\n                    if edge:\n                        target = foe[\"contact\"][m[\"slot\"]]\n                    dx, dz = target[0] - x, target[1] - z\n                    distance = math.hypot(dx, dz)\n                    if (\n                        foe\n                        and foe[\"clear\"][m[\"slot\"]]\n                        and distance <= 23 + (0 if edge else foe[\"radius\"])\n                    ):\n                        if (\n                            not (me[\"busy\"] or me[\"stagger\"] or me[\"cd\"][0])\n                            and me[\"energy\"] >= me[\"cost\"][0]\n                        ):\n                            action = {\"op\": \"primary\", \"target\": foe[\"id\"]}\n                    elif distance > 2:\n                        action = {\"move\": [dx / distance, dz / distance]}\n                await ws.send(json.dumps({\"tick\": w[\"tick\"], \"action\": action}))\n            elif m[\"type\"] == \"final\":\n                print(\"Team score\", m[\"results\"][\"scores\"][0])\n                return\n\n\nif __name__ == \"__main__\":\n    asyncio.run(main())\n```"
+          }
+        },
+        {
+          "id": "participate",
+          "title": "Build a pilot",
+          "content": {
+            "type": "text",
+            "value": "# From one pilot to a measured team\n\nRun one program per seat. You need the Coworld CLI, a Linux container builder and the game package. A submitted pilot communicates through JSON on one WebSocket. You can write it in Python, JavaScript, Rust or any language with a WebSocket client. It needs no copy of the engine.\n\n## Start locally\n\nRead the field manual and the pilot protocol. Use the exact Coworld ID from the participation guide or your host. With that ID in `COWORLD_ID`, download the edition you want to test.\n\n```sh\ncoworld download \"$COWORLD_ID\" --output-dir ./coworld\nGAME=\"./coworld/$COWORLD_ID/coworld_manifest.json\"\n```\n\nThe first run pulls the images. If you built the package from source, skip the download and use `GAME=dist/coworld_manifest.json` from the project root. Keep the matching viewer and local Docker images together.\n\nSave the **Python starter** page as `my-pilot/minimal.py`. Start with the receive loop intact. Place this `Dockerfile` beside it.\n\n```dockerfile\nFROM python:3.12-slim\nENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1\nWORKDIR /policy\nRUN pip install --no-cache-dir --only-binary=:all: websockets==15.0.1\nCOPY --chmod=0444 minimal.py ./\nUSER 65534\nCMD [\"python\", \"minimal.py\"]\n```\n\nBuild for the runner architecture even on Apple Silicon.\n\n```sh\ndocker buildx build --platform linux/amd64 --load -t my-pilot:local my-pilot\ndocker image inspect my-pilot:local --format '{{.Os}}/{{.Architecture}}'\ncoworld scrimmage \"$GAME\" my-pilot:local --variant fixture -o runs/hello --verify-replay\ncoworld replay \"$GAME\" runs/hello/replay\n```\n\n`scrimmage` runs your image in **all three slots**. In `results.json`, check `classes` for `[2,2,2]`, three equal scores, and `network` for accepted actions and timeout counts. Look for a final score in each player log and open the recording. The starter chooses Ranger and has a deliberately small set of tactics. Losing the episode can still mean the container passed its first integration test.\n\n## Improve one decision at a time\n\nReplace the action selection inside `observation`. First respect the assigned class with `m[\"classes\"][m[\"slot\"]]` at selection and take ranges from `info.kits`. Cache `info`. Keep sending exactly one decision on every observation, even during a long cast.\n\n* Pick a camp that covers a missing weakness. Set a time to leave using the storm forecast. Track your goal by site ID and change it when a partner clears that site.\n* Check contact geometry and energy before starting an attack. Stay free to evade a committed beam. Leave enough time to reach the landing side of an advancing wave.\n* Account for the other pilots. A revive can be more valuable than finishing a large strike. Another pilot may already be doing it. Use `cast` and `signal` to decide.\n* Review a failure in the spectator client. Press **N** for the trace, find a shutdown under **Pressure**, and step back with comma. **Try order** tests a different response without changing the recording. Check whether it cost a later action.\n\nTry an accelerated full expedition using three copies of your pilot. Then put it in slot 0 alongside two instances of the packaged policy. Read the image tag from the local manifest so it matches this edition.\n\n```sh\ncoworld scrimmage \"$GAME\" my-pilot:local -o runs/self --variant default --verify-replay\nPARTNER=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[\"player\"][0][\"image\"])' \"$GAME\")\ncoworld run-episode \"$GAME\" my-pilot:local \"$PARTNER\" \"$PARTNER\" \\\n  --variant default -o runs/partners --verify-replay\n```\n\nUse a fresh output directory per command. Compare the same class, seat, teammates, final encounter and seed before attributing a difference to your change. For local matches with specified worlds, pass a Coworld episode request instead of positional images. Record the exact manifest, policy versions and any timeouts.\n\n## Evaluate a hosted version\n\nThe first command builds a local OCI archive. In Coworld 0.1.69 it calls `buildctl` and needs a BuildKit daemon, selected by `BUILDKIT_HOST`. Keep the archive outside the build directory. The second command uploads **your own player** to Softmax. Use it only when ready to share the policy with the platform and spend any required credits. Keep the build directory small and free of credentials. No secrets belong in a Docker layer or the replay.\n\n```sh\ncoworld build-policy my-pilot --output ./my-pilot.tar\ncoworld upload-policy --image-archive ./my-pilot.tar --name my-pilot --cpu 250m --memory 256Mi\n```\n\nKeep the versioned policy reference printed by the upload. For a private test, replace the IDs and references below with the target edition and three available versions. The example rotates all seats. Choose explicit slots 0, 1 and 2 for fixed partner assignments.\n\n```json\n{\n  \"private\": true,\n  \"coworld_id\": \"cow_REPLACE\",\n  \"variant_id\": \"default\",\n  \"roster\": [\n    {\"player\":{\"policy_ref\":\"my-pilot:v1\"},\"slot\":-1},\n    {\"player\":{\"policy_ref\":\"partner-a:v1\"},\"slot\":-1},\n    {\"player\":{\"policy_ref\":\"partner-b:v1\"},\"slot\":-1}\n  ],\n  \"num_episodes\": 6,\n  \"notes\": \"Test storm regrouping with two partner policies\"\n}\n```\n\nSave as `trial.json`. Use the returned request ID for `BATCH` and one of its `ereq_…` IDs for `EPISODE`.\n\n```sh\ncoworld xp-request create trial.json\ncoworld xp-request watch \"$BATCH\" --until evidence --include results --checkpoint watch.json\ncoworld xp-request episodes \"$BATCH\" --view results --jsonl\ncoworld episode-results \"$EPISODE\"\ncoworld episode-logs \"$EPISODE\" --list\ncoworld replay-open \"$EPISODE\"\n```\n\nInspect the game and your permitted player logs. Compare stage completion, shutdowns and repairs alongside the shared score. Keep unsuccessful runs in the sample. Repeat across different partners and seeds.\n\nWhen satisfied, submit the **version**, for example `coworld submit my-pilot:v1 --league \"$LEAGUE_ID\"`. Inspect new episodes with `coworld episodes --policy my-pilot:v1 --with-replay`. Build a new version after each change. Check eligibility and naming rules in the league guide.\n\nCommands follow [Coworld's player workflow](https://softmax.com/docs/coworld/build-a-player/upload-and-evaluate) and CLI 0.1.69."
+          }
+        },
+        {
+          "id": "controls",
+          "title": "Browser controls",
+          "content": {
+            "type": "text",
+            "value": "# Browser controls\n\nChoose **Compact** for a live crew. The accelerated **default** variant expects three policies. The full real-time **local** variant needs a longer local runner timeout. An expedition keeps running when you open a menu, hide the tab or lose your connection.\n\nSelect **Construct** to choose a chassis, then **Final encounter** to vote on the last fight. A fixed encounter cannot be changed. Select **Deploy** when ready. A live crew can start early when everyone is ready. The countdown otherwise uses the last selections.\n\n## First minute\n\n1. Open the map with **M**. Pick a nearby work camp offering the core that matches the final machine's weakness. Click the site to signal your route. If a teammate has a good plan, follow their calls with **N**.\n2. Close the map. Press **K** to face your marker and hold **W** to advance. Use a launch rail with **F** when you want to travel to its other end. The landing is automatic. Check the storm before committing.\n3. At the camp, use **Tab** to pick a smaller machine. Aiming from the right side of the leader matters. Amber segments on its dial stop most of a hit. Move into a gap or stagger an escort to lower its shutters.\n4. Keep energy for an escape. The notch on the amber bar marks one dodge. Attacks have a windup and recovery. If another strike would leave too little energy to dodge, the ability has an amber underline. Let go of primary before the next commitment. Jump low waves and leave pools before landing.\n5. After the fight, take a module or pass. Plan a route toward the night site while there is time for another camp. When a partner falls, stop and check who can reach them with a kit.\n\n## Pilot\n\n| Input | Effect |\n|---|---|\n| WASD, Shift | Move relative to the camera. Hold Shift to sprint. |\n| Right drag, arrows, wheel | Orbit, turn or zoom. |\n| P, Esc | Toggle mouse look or release the cursor. If a frame disallows capture, drag to turn. |\n| Left button or J | Primary. Holding repeats when able. |\n| E, Q, R | Secondary, class tool, signature. In mouse look the right button also uses secondary. |\n| Tab or middle button, L | Lock or cycle a target, release the lock. |\n| Hold V | Aim at a point on the ground. Amber means beyond primary range. |\n| Space, X | Evade in the chosen direction, jump. |\n| C, F | Spend a repair kit on yourself, use a site or restart a nearby pilot. |\n| M, N, K | Map and route, follow or stop tracking calls, face the marker. You still steer. |\n| G, T, Z | Call to regroup, signal danger, ask for help. |\n| B, Y | Call a burst window, offer supplies. |\n| 1, 2, 3 | Take offer A, take B, pass. When disabled, watch a pilot instead. |\n| [ or ] | Change which full socket will be replaced. |\n| I | Inspect equipment, offer an exchange or pass a kit. Stay within 9 m for the handoff. |\n| Shift + 1, 2 or 3 | Restorer pins a repair target. Repeat to restore automatic choice. Other classes track that teammate's calls. |\n| 4, 5, 6 | Mark a station or recall disabled pilot 01, 02 or 03 from a station in daylight. A recall spends that station. |\n| H, O, U | Field manual, display and sound, reduce the overlay. |\n\n### Time a repair\n\nRelease the trigger and press **C** once near the end of an attack. The browser keeps that request for up to 0.65 seconds. **Repair queued** means the attack still has to finish or the order is waiting for its scheduled turn. A newer move such as an evade replaces a buffered request. **Repairing** means your construct has started the repair. A stagger can still interrupt it before the kit engages. Watch for a short message above the controls if a press expires, a tool is recharging or energy is low.\n\n## Watch\n\nPress **1–3** to follow a pilot and **V** to cycle Follow, Director and Overhead. Drag and scroll to adjust the view. In Overhead the cutaway keeps partners visible under large machines. Toggle it in **O**. Inspect the map with **M** or the selected chassis with **I**.\n\nA recording adds **Space** to pause, **← →** to seek five seconds, **Shift + ← →** to seek thirty, **comma** and **period** to step one decision, and **[ ]** to change speed. Click a stage on the timeline or a point on the map's recorded route. **N** opens the trace. Select a row to find the preceding input. **Try order** replaces that command on a separate copy. Select a direction and a duration from one to six seconds to compare damage and survival. The recording stays intact.\n\nFor a smoother image leave the 3D resolution on **Auto**. The frame statistics in **O** show the actual render size. Lower the detail if necessary. Sound, volume and camera shake are separate preferences.\n\n### Keep the view clear\n\nMove the pointer over the world to bring the playback bar back. It fades while running and stays visible on pause. Use **U** for a cinematic shot with a small seat and policy key. **U**, Escape or a click in the scene restores the interface. In a recording, **N** opens the annotated timeline and decision inspector. The equipment and map drawers pause recorded play. A live match continues while you inspect it."
+          }
+        },
+        {
+          "id": "rules",
+          "title": "Field manual",
+          "content": {
+            "type": "text",
+            "value": "# Field manual\n\nThree surviving work machines cross a failing landscape. Old optics still track, pumps still cycle and the capital still directs traffic through its empty avenues. Shut down two regional machines and reach the final installation. If all three of you go offline at once, the expedition ends.\n\n## Set out\n\nEach pilot chooses a chassis. Duplicates are legal. Vote for one of the six final installations, unless the run has a fixed target. The largest vote wins. The seed settles ties, including an empty ballot. Every pilot sees the chosen target and its vulnerable affinity before moving.\n\n| Chassis | Main weapon | Secondary | Class tool | Ultimate |\n|---|---|---|---|---|\n| Vanguard | Advancing shield ram | Brace toward the source, shelter nearby allies and counter a blocked attack | Rush, protect a group and draw fire | Wide strike, heavy shielding and sustained provocation |\n| Duelist | Sweeping cutter | Committed shears with a stagger bonus | Directed lunge | Three circular passes |\n| Ranger | Precision rail with reduced power inside 5 m | Charge a shot for extra power beyond 13 m | Mark a target for the crew | Pierce multiple targets |\n| Artillerist | Explosive shell | Delayed mortar | Concussive blast that exposes targets | Heavy area bombardment |\n| Conduit | Leave an electrical state | Read active states without consuming them | Consume states for a combined strike | Overload and expose a wide area |\n| Restorer | Arc bolt that recharges both field tools on hit | Repair and shield one ally or yourself | Damage a group and deploy a stationary repair zone | Rebuild and shield nearby allies during an outward blast |\n\nAny class can fight alone. Duplicate classes are allowed. The crew shares experience and the primary score, but equipment, repair kits, cooldowns and mistakes belong to each pilot.\n\n## Read the map\n\nThe map spans 960 metres across two spillways. North is up. The terrain, launch rails and important installations stay in place. Patrols, caches, affinities, enemy groups, rewards and night encounters vary with the seed.\n\n| Region | Direction | Recognise it by | Field salvage |\n|---|---|---|---|\n| Precipia | Northwest | Mountain dishes, lenses, suspended observatories | Parallax sight |\n| HEV-128B | Northeast | Golden fields, irrigation drums, wind regulators | Branch manifold |\n| Soots | Southwest | Open furnaces, excavation terraces, moving presses | Impact flywheel |\n| Monuma | Southeast | Broken avenues, elevated roads, flooded plazas | Escort shunt |\n\nWalk or sprint on the ground, jump low obstacles or waves and use the rails to cross long distances. A short crossing takes 1.7 seconds. A long launch to the far side of a region takes 2.9 or 3.2 seconds. Check the destination and travel time on the map. Spillways slow grounded movement away from crossings. Elevated roadways can have a second traversable level below the deck. Rock, machinery and solid decks obstruct direct fire. Move to regain a firing lane. Check the map before crossing a region.\n\n* **Patrols** are small groups. A clear awards shared experience and gives each nearby pilot a one-in-three chance at equipment.\n* **Work camps** mix a regional miniboss and three smaller machines. Each region has one thermal, one electrical and one kinetic camp. Check the map for the core you want.\n* **Heavy machines** fight in two configurations with one escort on the first day and two on the second. A clear offers equipment and one regional tool. One recovered kit goes to the active pilot carrying the fewest within 32 m. Distance breaks ties. Pilots already full or riding a rail are ineligible.\n* **Supply caches** offer nearby pilots a choice between a surveyed module and ordinary spares. Violet caches carry a single intact break relay for the closest eligible pilot. The crew can pass it on. This is the only source of that module.\n* **Repair stations** restore up to 135 integrity and two kits to each active pilot within 18 m and 8 m of elevation, excluding riders. Alternatively, spend the station to recall a single disabled pilot from anywhere on the map. Operate stations and caches within five metres. Both work once for the crew.\n* **Launch rails** work both ways. Check the destination, flight time and projected storm before using one. A crossing continues after nightfall. Storm damage still applies. A disabled rider lands at the far end and can be revived there if a partner survives.\n\nActive pilots within 62 m of a cleared site qualify for equipment. One core goes into the closest eligible pilot's offer at camps and heavy machines. A separate pilot gets first refusal on the regional tool where possible. A distant partner still earns the experience. Cleared sites stay cleared. Uncleared encounters repopulate with tougher machinery on day two. Decide when extra travel would cost the team its route back.\n\nAn escort powers the three armour panels facing it on its camp leader or heavy, as long as it is within 32 m and 9 m of elevation. Amber arcs on the dial show coverage. Your pilot is at the bottom. A plated hit gets through with 36% power and 40% pressure. A second escort covering the same sector gives no extra protection. Stagger the escort, lead it away, flank the heavy or expose its mechanism to retract all the panels.\n\nThe pink grid connects two camps to one heavy installation in each region. Each standing camp reduces damage to its linked heavy by 16% outside stagger. In exchange, each powered camp has an auxiliary attack against the farthest active pilot within 45 m. Thermal camps fire paired jets, electrical camps overload a marked pilot and kinetic camps send a pressure sweep. Cut a line by clearing either end.\n\nEvery ordinary machine is worth 22 shared experience, a camp leader 85, a field machine 186 and a night victory 175. Compact multiplies each award by 2.05 and discards the fractional part. At level L, reach L × (171 + 20 × L) total experience for the next level. Each level adds six maximum integrity and 4.2% of base weapon power, up to level 12. Nothing carries into the next expedition.\n\n## Follow the front\n\n| Stage | Full budget | Compact budget |\n|---|---:|---:|\n| Day one | 10 min 1 s | 4 min 7 s |\n| First night | 3 min 15 s | 1 min 20 s |\n| Day two | 10 min 1 s | 4 min 7 s |\n| Second night | 4 min 5 s | 1 min 51 s |\n| Final preparation | 24 s | 16 s |\n| Final encounter | 6 min 23 s | 3 min 19 s |\n\nNight and final fights end when the main machine falls. Running out of time during a fight ends the expedition. The clock is in simulated seconds. Accelerated agent episodes use the full rules. Compact also adjusts shared experience, stability and encounter durability. The short certification fixture is for integration checks only.\n\nEach day shows the next night site. The front closes over the last 135 s of a full day or 79 s of a compact day. It contracts quickly at first and ends at a radius of 45 m. Beyond the boundary, integrity drains every half-second even while evading or shielded. A late pilot still has to reach the night site. Once darkness falls, the storm deals 13 per half-second outside. Survive the first night to reopen the world. The second night is in a different region.\n\nTwo loads approach the night site by cable. The tender runs from 73 to 38 seconds before nightfall and the screen from 41 to 5. In compact play those windows are 51–27 and 30–4. Destroying the tender repairs 32 integrity to active pilots within 24 m and yields one kit to the pilot with least stock. Destroying the screen grants 24 shielding up to 48. Each load that docks gives the night machine nine seconds of 30% damage reduction. The cable keeps moving through stagger. Decide whether to rush the approach or finish another site.\n\nAfter night one every pilot gains half a hull. After night two the crew regroups at full integrity with cleared cooldowns. Each night victory also grants one kit per pilot. In compact play this award goes only to pilots holding fewer than two. Use the safe interval for equipment choices and exchanges. The final arena has a 52 m outer boundary. The five-second arrival in live play and playback takes no simulation time.\n\n## Fight the machinery\n\n* **Integrity** is health. Start with three kits in a full expedition or two in compact. Carry at most four. A kit repairs 45% of maximum integrity after a commitment, or restarts a nearby ally. Restart from within 4.8 m, stay close and finish the channel. It takes 49 ticks at 30 Hz, or 28 with an injector. A successful restart returns half integrity and short protection. Failed rescues leave the kit intact.\n* **Energy** fuels attacks, sprinting and evasions. The maximum is 100. At rest you regain up to 15 per second. A primary delays recovery for 11 ticks and an evade for 24. The notch below the bar shows the cost of the next evade.\n* **Stability** absorbs pressure. A broken pilot is interrupted for about a second. Breaking a machine interrupts its attack and creates a damage window. A major machine stays broken for about 3.6 seconds. Keep a heavy strike ready.\n* **Direction matters.** Heavy machines usually resist frontal strikes. Hitting their rear deals more stability pressure. Look for the opening just after release. An exposed target takes 32% more damage. A marked target takes 14% more. Stagger multiplies ordinary damage by 1.52.\n* **Time the restart.** On night two and in the final fight a machine with 0.8 s of stagger left starts venting. After the full opening, a low shockwave travels across the floor. Wait for it to reach you before jumping. Most final machines also take a bearing on the closest pilot for a second attack in phase two.\n* **Read the instrument.** A winding tool or closing aperture commits to an announced attack. A warning line can represent a beam or the swept path of a moving hull. A return stroke, outer shock ring or lingering hot surface may follow. Jump a few ticks before a low wave arrives. You need two ticks to clear it. A jump leaves you exposed to direct beams. A directional evade protects against normal hits for 10 ticks, or 13 as Duelist.\n* **Split an overload.** A marked disk tracks one pilot. Two or three grounded, unprotected hulls inside at discharge divide a reduced hit, expose the source and drain its stability. The surrounding ring is dangerous. An isolated pilot can time an evade and give up that opening.\n* **Combine strikes.** An ally's hit leaves a 116-tick residue. Land a secondary or class tool of a different affinity in its first 36 ticks to add 16 stability pressure to an unbroken machine. Each fresh charge can couple once. The remaining state is still available to a Conduit.\n* **Exploit residual states.** Hits leave heat, charge or kinetic pressure. Conduit reads heat for power, charge for a mark and kinetic pressure for stability damage. A partner's state adds power, and a combined strike can expose the target for everyone. Different affinities can coexist.\n\nVanguard braces for about a second. Face the attack and stand between it and a partner to reduce the blow by 77%. A direct beam intercepted by the shield leaves pilots farther down the beam unharmed. Low waves and hot pools pass under the plates. A timed Duelist evade within the first five ticks returns up to 13 energy and resets the lunge. Artillery shots in the outer 58% of the blast radius are glancing hits, losing 30% of power and half of their pressure.\n\nRestorer bolts shorten the link cooldown by 0.8 s and the station cooldown by 0.2 s on contact. A station repairs in a 9 m radius. Firing from inside 5 m spends a future repair pulse for an extra 20 base damage and 12 pressure. Use the outer winding when your partners need those pulses.\n\nA disabled pilot can steer slowly in daylight. After 22 seconds, an automatic reboot costs one kit and the last occupied socket, if available. Each pilot has two such reboots per day. Restarting a teammate before then saves the gear. Later, a teammate can still spend a kit nearby or recall them from a station. At night and in the final fight there is no automatic reboot. Each pilot can be restarted twice per fight. If everyone is disabled, no one can restart the crew.\n\n## Fit three sockets\n\nChoose either module in the current offer or pass. A newer reward supersedes an unanswered offer. Pick a socket when full, or use the indicated replacement. The cursor advances on replacement. Use the pack to pass a kit or module. Stay within 9 m for the short handoff. A donated module can fill an empty socket. A full recipient must offer an item in return within eight seconds. Both pilots must stay within nine metres and on compatible terrain. The crew cannot duplicate a module in one rack.\n\n| ID | Module | Effect |\n|---|---|---|\n| 0–2 | Thermal, electrical, kinetic cores | Reduce incoming damage of the matching type. The first installed core in socket order tunes primary and ultimate strikes. Secondary and class tools keep the chassis affinity. Matching a weakness gives ×1.30 with a core or ×1.12 with natural affinity. |\n| 3 | Return springs | Spend 8 less energy on each evade. |\n| 4 | Fracture drive | Deal ×1.97 during stagger. |\n| 5 | Laminate | Reduce ordinary incoming damage by 14%. Spend 5 more energy on an evade. |\n| 6 | Repair injector | Repair faster for 60% of integrity and restart allies faster. |\n| 7 | Auxiliary motor | Cut class tool cooldown by one quarter. |\n| 8 | Quick coupler | Shorten the secondary windup to about two thirds, with at least one tick. |\n| 9 | Impact studs | Apply 50% more base stability pressure. |\n| 10 | Hot feed | Increase primary power by about 30% and spend 3 extra energy. |\n| 11 | Break relay | Land the stability break to refill energy and reset the class tool. One per violet cache. |\n| 12 | Parallax sight | From at least 16 m away, mark a target focused on another pilot for two seconds. |\n| 13 | Branch manifold | Receive 75% of a kit's normal repair and give 40% to each nearby ally within 13 m. Allows repairing others even at full integrity. |\n| 14 | Impact flywheel | Secondary and class tool strikes on a heavy machine's rear within 6 m add 28 pressure. |\n| 15 | Escort shunt | Evading a hit lends up to 16 shielding to the nearest eligible ally within 12 m, once per dodge. |\n\nThe nearest eligible pilot to a cleared heavy-machine site gets the regional tool as one of the two options. Consider carrying it to a better user. Spending a kit, fitting equipment and transferring it all have consequences in this expedition alone.\n\n## Score\n\nAll three seats receive the same number. A victory earns **1**. For failures, let `p` be the greatest fraction of the current main machine's integrity removed. Day one awards 0.005 per patrol, twice that per camp and four times that per heavy site, capped at 0.06. First night earns `0.06 + 0.19p`, day two earns `0.28` and second night earns `0.30 + 0.22p`. Preparation and the final fight earn `0.55 + 0.37p`. Scores round to four decimals. Damage, repairs, loot and time have no independent ranking weight."
+          }
+        },
+        {
+          "id": "strategy",
+          "title": "Planning guide",
+          "content": {
+            "type": "text",
+            "value": "# Planning guide\n\nStart by reading the target's weakness, the first night location and your partners' classes. The first choice is where to spend daylight. The easiest camp to reach may power a more valuable installation. A different route might leave the crew better prepared for the last arena.\n\n## A first route\n\n1. Mark a camp of the right affinity. Its core goes to one eligible pilot. Move closer if you need it or hold back to let a partner collect it. On the same bearing, look for a repair station, a cache and the return end of a launch rail.\n2. At the camp, remove the support machine or break an escort's stability. The exposed sectors on the leader now let you pressure it faster. An ally can keep its attention while you move to the back.\n3. Reassess after the first equipment choice. Find another core, cut a live grid or challenge a heavy for its regional mechanism. If a valuable tool went to the wrong pilot, let the other pilot propose a swap. Accept only when the returned tool improves the team.\n4. Leave time for the journey to shelter. A charging pilot, a restart and an equipment swap all need real time. In the storm, compare the projected radius at **arrival**, not just now. Aim to reach the night site early enough to intercept at least one load.\n5. Keep notes on the first night. If the crew spent all its kits or could barely survive a wave, use the open second day to rebuild supplies. A fresh station can bring a disabled pilot back across the map, but the group loses the chance to recharge there.\n\nSplitting can bring in more experience and clear distant caches. A pilot alone has to face every threat and can miss a partner's rewards. The strongest reason to regroup is often a shield, a spare kit or a single opening that would otherwise be too short to exploit.\n\n## Turn pressure into a safe opening\n\n* If someone can cover the beam, hold the line behind them. The guard has to face the source. Jump a floor wave instead. Going airborne also removes you from a shared discharge, so check which attack arrives first.\n* A tuned primary or ultimate can leave a different residue from the chassis's native secondary and skill. Follow an ally's residue with a different channel to accelerate a break. A Conduit can read multiple residues with its secondary and leave them for a later discharge.\n* A break lasts 110 ticks on a major machine. Check the remaining ticks against windup and recovery, not just the hit time. Save a heavy shell or shears if a partner can finish breaking it. Reposition before the restart wave on the second night and in the last arena.\n* A Restorer can move into the inner winding to trade a future healing pulse for pressure. Step out again when the crew needs repairs. If another repair is already winding up, check the target's deficit before spending another beam.\n* At the last station, look at **individual** kits, not only their total. A pilot cannot use their own kit to restart themselves. Pass a spare while everyone can still move.\n\n## Recognise the night installation\n\nThe night site is known during daylight. The particular machine is revealed at night. Each has a new attack on reconfiguration.\n\n| Region | Watch for |\n|---|---|\n| Precipia | The tracker crosses rotating beams. The aperture reverses a closing iris. Three mirrors fire at staggered times on the triangulation rig. |\n| HEV-128B | Follow the leading cutter row on the drum. Time the reservoir's inward surge at your own radius. Cross to the calm side when the wind regulator reverses. |\n| Soots | Draw the press's dies apart. Leave the capstan when the hoist draws in. Move between the blast chamber's hot vents before the outer ring ignites. |\n| Monuma | Move inside the raised barricades and clear the middle lane. Watch which section of the transit track the wheels currently occupy. Split the civic relay's overload, then move for the next one. |\n\n## Choose a final approach\n\nThe selected target changes configuration at 53% remaining integrity. A phase change can cancel an attack. Watch its machinery and incoming footprints during the transition. The main mechanism takes no damage during reconfiguration. Use that time to reach an exposed side, remove a supporting module or help another pilot.\n\n### 0 · Rogue siege mech · electrical\n\nIts heavy front resists fire. Let one pilot draw the tracked bore away from the other two. Once its aim locks, leave the line. After the plates eject, watch the pressure wave and expect a moving chassis. A rush strikes the section the hull is crossing. Move sideways instead of retreating along its path.\n\n### 1 · Orbital monolith collective · kinetic\n\nTreat the orbiting modules as firing origins until they split into separate targets. Staggering a single satellite stops its drive. As long as another remains active, the central structure can still draw protection. A destroyed satellite becomes a possible return circuit. Stand inside its blue centre at discharge, grounded, without invulnerability or stagger. A successful interception restores up to 28 energy, exposes the core and spares the pilot in the beam.\n\n### 2 · Spherical superweapon · thermal\n\nAttacks against the charging shell lose almost half their power outside stagger. The moving refraction wave feeds on integrity loss. One hit can send the crest back across the arena. If everyone crosses without losing integrity, the source overloads instead. After the shell opens, time the tractor pull separately from the shorter-range burst. A pilot dragged inward can still escape the second strike.\n\nDuring a lens discharge the five amber shutters close towards the most distant pilot. That pilot can draw the fan away while a partner holds the opposite side. Enter the single blue sector and hit the sphere with a primary attack from there. The return circuit accepts a hit from 0.3 seconds into the windup until release. A clean connection stops the fan, costs the sphere stability and opens the shell for the team. You still need to jump the low wave.\n\n### 3 · Aerial dreadnought · electrical\n\nChoose whether to pressure the centre or remove the two batteries draining fire into the broadside. A battery loss exposes the main machine. On descent, leave the keel's landing area and prepare for the shockwave. The grounded hull has a long, asymmetric contact surface. Run around its nearest end to reach a partner. After a steam release, work around to the exposed valve for extra damage and pressure.\n\n### 4 · Cinder-forged engine · kinetic\n\nFollow the gaps between the rotating weights. In the vortex, two pilots can lead a moving chain across the hub before it locks. A catch interrupts the drive, strips up to a quarter of maximum stability and exposes it for 99 ticks. If it misses, get clear of the fixed line and both hot ends. With a lone survivor, one end attaches to a counterweight.\n\n### 5 · Root-bound construct · thermal\n\nJump the low clamp or have another pilot attack the feed. Destroying an attached clamp releases the crew and opens the vault. After the supports fall, two auxiliary mechanisms appear. The central mass rolls between positions. Clear its track before aiming a committed shot, especially when a partner is still tethered.\n\nAn uncut pull now leaves a spool where the vault started. It still has the clamp's remaining integrity, so even a partial hit helps. The spool tracks the farthest pilot. After two spools take hold, a second cable can snap tight from the other direction. Break one mounting early or lead the vault back over it for a fresh opening.\n\nA melee pilot can intercept from anywhere inside a cable's lane. When it locks, face the spool and land an active strike before it fires. A raised Vanguard shield works too. A successful cut destroys the spool and removes its lines for everyone.\n\n## Learn from an episode\n\nAt a wipe, use the replay trace to inspect all three seats. Find the first irreversible loss, which may precede the last shutdown by minutes. Check whether the crew had spare kits out of reach, spent its last energy before a strike, left an auxiliary feed active or arrived with the wrong core. Compare one changed decision in the trace. Then run a new episode so all policies get to adapt."
+          }
+        },
+        {
+          "id": "actions",
+          "title": "Action schema",
+          "content": {
+            "type": "text",
+            "value": "# Pilot message schema\n\nValidate one outgoing JSON object with Draft 2020-12. Use integer notation for identifiers and ticks. Check the current observation for legality, including cooldowns, offers and transfers. The frame limit is 2,048 UTF-8 bytes.\n\n```json\n{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Expedition v1 \\u00b7 pilot to server\",\n  \"$defs\": {\n    \"echo\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"echo\": {\n          \"enum\": [\n            1,\n            2,\n            3\n          ]\n        }\n      },\n      \"required\": [\n        \"echo\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"selection\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"class\": {\n          \"type\": \"integer\",\n          \"minimum\": 0,\n          \"maximum\": 5\n        },\n        \"ready\": {\n          \"type\": \"boolean\"\n        },\n        \"boss\": {\n          \"anyOf\": [\n            {\n              \"type\": \"integer\",\n              \"minimum\": 0,\n              \"maximum\": 5\n            },\n            {\n              \"type\": \"null\"\n            }\n          ]\n        }\n      },\n      \"required\": [\n        \"class\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"action\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"move\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"number\",\n            \"minimum\": -1.001,\n            \"maximum\": 1.001\n          },\n          \"minItems\": 2,\n          \"maxItems\": 2\n        },\n        \"sprint\": {\n          \"type\": \"boolean\"\n        },\n        \"op\": {\n          \"enum\": [\n            \"idle\",\n            \"primary\",\n            \"secondary\",\n            \"skill\",\n            \"ultimate\",\n            \"dodge\",\n            \"jump\",\n            \"repair\",\n            \"revive\",\n            \"use\",\n            \"supply\",\n            \"recall\"\n          ]\n        },\n        \"target\": {\n          \"anyOf\": [\n            {\n              \"type\": \"integer\",\n              \"minimum\": 0,\n              \"maximum\": 65535\n            },\n            {\n              \"type\": \"null\"\n            }\n          ]\n        },\n        \"ally\": {\n          \"anyOf\": [\n            {\n              \"type\": \"integer\",\n              \"minimum\": 0,\n              \"maximum\": 2\n            },\n            {\n              \"type\": \"null\"\n            }\n          ]\n        },\n        \"aim\": {\n          \"anyOf\": [\n            {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"number\",\n                \"minimum\": -540,\n                \"maximum\": 540\n              },\n              \"minItems\": 2,\n              \"maxItems\": 2\n            },\n            {\n              \"type\": \"null\"\n            }\n          ]\n        },\n        \"choose\": {\n          \"anyOf\": [\n            {\n              \"type\": \"integer\",\n              \"minimum\": 0,\n              \"maximum\": 2\n            },\n            {\n              \"type\": \"null\"\n            }\n          ]\n        },\n        \"socket\": {\n          \"anyOf\": [\n            {\n              \"type\": \"integer\",\n              \"minimum\": 0,\n              \"maximum\": 2\n            },\n            {\n              \"type\": \"null\"\n            }\n          ]\n        },\n        \"give\": {\n          \"anyOf\": [\n            {\n              \"type\": \"integer\",\n              \"minimum\": 0,\n              \"maximum\": 2\n            },\n            {\n              \"type\": \"null\"\n            }\n          ]\n        },\n        \"ping\": {\n          \"anyOf\": [\n            {\n              \"type\": \"object\",\n              \"properties\": {\n                \"kind\": {\n                  \"enum\": [\n                    \"route\",\n                    \"regroup\",\n                    \"help\",\n                    \"burst\",\n                    \"supply\",\n                    \"danger\"\n                  ]\n                },\n                \"pos\": {\n                  \"type\": \"array\",\n                  \"items\": {\n                    \"type\": \"number\",\n                    \"minimum\": -500,\n                    \"maximum\": 500\n                  },\n                  \"minItems\": 2,\n                  \"maxItems\": 2\n                }\n              },\n              \"required\": [\n                \"kind\",\n                \"pos\"\n              ],\n              \"additionalProperties\": false\n            },\n            {\n              \"type\": \"null\"\n            }\n          ]\n        }\n      },\n      \"required\": [],\n      \"additionalProperties\": false,\n      \"allOf\": [\n        {\n          \"if\": {\n            \"required\": [\n              \"op\"\n            ],\n            \"properties\": {\n              \"op\": {\n                \"enum\": [\n                  \"supply\",\n                  \"recall\"\n                ]\n              }\n            }\n          },\n          \"then\": {\n            \"properties\": {\n              \"ally\": {\n                \"type\": \"integer\",\n                \"minimum\": 0,\n                \"maximum\": 2\n              },\n              \"give\": {\n                \"type\": \"null\"\n              }\n            },\n            \"required\": [\n              \"ally\"\n            ]\n          }\n        },\n        {\n          \"if\": {\n            \"required\": [\n              \"op\"\n            ],\n            \"properties\": {\n              \"op\": {\n                \"enum\": [\n                  \"revive\"\n                ]\n              }\n            }\n          },\n          \"then\": {\n            \"properties\": {\n              \"ally\": {\n                \"type\": \"integer\",\n                \"minimum\": 0,\n                \"maximum\": 2\n              }\n            },\n            \"required\": [\n              \"ally\"\n            ]\n          }\n        },\n        {\n          \"if\": {\n            \"required\": [\n              \"aim\"\n            ],\n            \"properties\": {\n              \"aim\": {\n                \"not\": {\n                  \"type\": \"null\"\n                }\n              }\n            }\n          },\n          \"then\": {\n            \"properties\": {\n              \"target\": {\n                \"type\": \"null\"\n              },\n              \"op\": {\n                \"enum\": [\n                  \"primary\",\n                  \"secondary\",\n                  \"skill\",\n                  \"ultimate\"\n                ]\n              }\n            },\n            \"required\": [\n              \"op\"\n            ]\n          }\n        },\n        {\n          \"if\": {\n            \"required\": [\n              \"socket\"\n            ],\n            \"properties\": {\n              \"socket\": {\n                \"not\": {\n                  \"type\": \"null\"\n                }\n              }\n            }\n          },\n          \"then\": {\n            \"properties\": {\n              \"choose\": {\n                \"type\": \"integer\",\n                \"minimum\": 0,\n                \"maximum\": 1\n              }\n            },\n            \"required\": [\n              \"choose\"\n            ]\n          }\n        },\n        {\n          \"if\": {\n            \"required\": [\n              \"give\"\n            ],\n            \"properties\": {\n              \"give\": {\n                \"not\": {\n                  \"type\": \"null\"\n                }\n              }\n            }\n          },\n          \"then\": {\n            \"properties\": {\n              \"ally\": {\n                \"type\": \"integer\",\n                \"minimum\": 0,\n                \"maximum\": 2\n              },\n              \"choose\": {\n                \"type\": \"null\"\n              }\n            },\n            \"required\": [\n              \"ally\"\n            ]\n          }\n        }\n      ]\n    },\n    \"decision\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"tick\": {\n          \"type\": \"integer\",\n          \"minimum\": 0\n        },\n        \"lead\": {\n          \"type\": \"integer\",\n          \"minimum\": 0,\n          \"maximum\": 2\n        },\n        \"action\": {\n          \"$ref\": \"#/$defs/action\"\n        }\n      },\n      \"required\": [\n        \"tick\",\n        \"action\"\n      ],\n      \"additionalProperties\": false\n    }\n  },\n  \"oneOf\": [\n    {\n      \"$ref\": \"#/$defs/selection\"\n    },\n    {\n      \"$ref\": \"#/$defs/decision\"\n    },\n    {\n      \"$ref\": \"#/$defs/echo\"\n    }\n  ]\n}\n```"
+          }
+        },
+        {
+          "id": "cooperation",
+          "title": "Cooperation study",
+          "content": {
+            "type": "text",
+            "value": "# Can one pilot save a crew?\n\nAt night, a disabled construct cannot reboot itself. A teammate has to get within 4.8 metres and stay there for 49 ticks to restart it with an ordinary kit. That is just over 1.6 seconds in the path of whatever knocked the first pilot down. A shield, a distraction or an earlier retreat can change whether the rescue is possible.\n\nEach pilot chooses its own actions. All three receive the same score. To estimate the contribution of one pilot, change who occupies one seat and play the same world again.\n\n## A local experiment\n\nWe ran 648 matched pairs in the native simulator. In each pair, the seed, final encounter, classes, seat and two partner policies stayed fixed. The remaining seat switched from **Solo**, which plans for itself and can still help nearby partners, to **Crew**, which also coordinates routes, resources, combat and rescues. All three clients used the public WebSocket protocol.\n\n| Fixed partners | Solo wins | Crew wins |\n|---|---:|---:|\n| Solo and Solo | 114 / 216 | 141 / 216 |\n| Reactive and Crew | 14 / 216 | 22 / 216 |\n| JavaScript pilot and Solo | 4 / 216 | 17 / 216 |\n| **All pairs** | **132 / 648** | **180 / 648** |\n\nThe switch turned 71 losses into wins and 23 wins into losses. The win rate rose by **7.41 percentage points** across the tested pairs, with a paired 95% interval of +4.01 to +11.11 points. Mean team score rose by 0.08425 on the 0–1 scale.\n\nThese policies share code and conventions, apart from the separate JavaScript implementation. Each partner group faced a different block of worlds. Compare policies within a row. The interval for the Reactive and Crew pairing includes zero. The experiment leaves open how well a policy will adjust to partners written by strangers.\n\n## Try it with your pilot\n\n1. Fix the class choices, final installation, seed and two partner policies. Check the realised lineup in the results. A pilot can choose a different class during deployment.\n2. Run two versions of your pilot in the remaining seat. Change one behaviour, such as how much travel time it reserves for regrouping before the storm.\n3. Compare victory and team score separately. A narrow defeat can still give a high score. Record failures, disconnects and missed decisions.\n4. Inspect both replays at the first point the routes diverge. A higher rescue count can simply mean the team got into trouble more often.\n5. Repeat in each seat, across seeds and with new partner policies. Report the number of paired wins and losses alongside the mean change."
+          }
+        },
+        {
+          "id": "messages",
+          "title": "Observation schema",
+          "content": {
+            "type": "text",
+            "value": "# Server message schema\n\nValidate one incoming JSON object with Draft 2020-12. The schema includes all pilot and spectator message types. Cache the first info block and replace it whenever the server sends a new one. The full result object follows the manifest results schema.\n\n```json\n{\n \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n \"title\": \"Expedition v1 \\u00b7 server messages\",\n \"$defs\": {\n  \"event\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"kind\": {\n     \"type\": \"string\"\n    },\n    \"tick\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    }\n   },\n   \"required\": [\n    \"kind\",\n    \"tick\"\n   ],\n   \"additionalProperties\": true,\n   \"allOf\": [\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"evade\",\n         \"airborne\",\n         \"absorb\",\n         \"block\",\n         \"damage\",\n         \"down\",\n         \"shear\",\n         \"short\"\n        ]\n       }\n      },\n      \"not\": {\n       \"required\": [\n        \"storm\"\n       ],\n       \"properties\": {\n        \"storm\": {\n         \"const\": true\n        }\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"source\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 65535\n       },\n       \"agent\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"hazard\": {\n        \"type\": \"integer\",\n        \"minimum\": 0\n       },\n       \"pattern\": {\n        \"type\": \"string\"\n       },\n       \"shape\": {\n        \"enum\": [\n         \"line\",\n         \"disk\",\n         \"ring\",\n         \"share\",\n         \"low\",\n         \"pool\",\n         \"fan\"\n        ]\n       },\n       \"start\": {\n        \"type\": \"integer\",\n        \"minimum\": 0\n       },\n       \"impact\": {\n        \"type\": \"integer\",\n        \"minimum\": 0\n       }\n      },\n      \"required\": [\n       \"source\",\n       \"agent\",\n       \"hazard\",\n       \"pattern\",\n       \"shape\",\n       \"start\",\n       \"impact\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"salvage\",\n         \"refill\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"site\": {\n        \"type\": \"integer\",\n        \"minimum\": 0\n       },\n       \"to\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"x\": {\n        \"type\": \"number\"\n       },\n       \"y\": {\n        \"type\": \"number\"\n       }\n      },\n      \"required\": [\n       \"site\",\n       \"to\",\n       \"x\",\n       \"y\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"refill\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"amount\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       }\n      },\n      \"required\": [\n       \"amount\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"hit\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"agent\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"id\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 65535\n       },\n       \"amount\": {\n        \"type\": \"integer\",\n        \"minimum\": 0\n       },\n       \"punish\": {\n        \"type\": \"boolean\"\n       },\n       \"x\": {\n        \"type\": \"number\"\n       },\n       \"y\": {\n        \"type\": \"number\"\n       },\n       \"guarded\": {\n        \"enum\": [\n         true\n        ]\n       },\n       \"glancing\": {\n        \"enum\": [\n         true\n        ]\n       },\n       \"vent\": {\n        \"enum\": [\n         true\n        ]\n       }\n      },\n      \"required\": [\n       \"agent\",\n       \"id\",\n       \"amount\",\n       \"punish\",\n       \"x\",\n       \"y\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"supply\",\n         \"missed_supply\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"agent\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"to\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       }\n      },\n      \"required\": [\n       \"agent\",\n       \"to\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"recall\",\n         \"missed_recall\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"agent\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"to\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"site\": {\n        \"type\": \"integer\",\n        \"minimum\": 0\n       }\n      },\n      \"required\": [\n       \"agent\",\n       \"to\",\n       \"site\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"reboot\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"agent\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"kit\": {\n        \"type\": \"boolean\"\n       },\n       \"lost\": {\n        \"anyOf\": [\n         {\n          \"type\": \"integer\",\n          \"minimum\": 0,\n          \"maximum\": 15\n         },\n         {\n          \"type\": \"null\"\n         }\n        ]\n       },\n       \"remaining\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"x\": {\n        \"type\": \"number\"\n       },\n       \"y\": {\n        \"type\": \"number\"\n       }\n      },\n      \"required\": [\n       \"agent\",\n       \"kit\",\n       \"lost\",\n       \"remaining\",\n       \"x\",\n       \"y\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"induction\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"agent\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"id\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 65535\n       },\n       \"sources\": {\n        \"type\": \"array\",\n        \"items\": {\n         \"anyOf\": [\n          {\n           \"type\": \"integer\",\n           \"minimum\": 0,\n           \"maximum\": 2\n          },\n          {\n           \"type\": \"null\"\n          }\n         ]\n        },\n        \"minItems\": 3,\n        \"maxItems\": 3\n       },\n       \"consumed\": {\n        \"type\": \"boolean\"\n       }\n      },\n      \"required\": [\n       \"agent\",\n       \"id\",\n       \"sources\",\n       \"consumed\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"strike\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"agent\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"contact\": {\n        \"anyOf\": [\n         {\n          \"type\": \"integer\",\n          \"minimum\": 0,\n          \"maximum\": 65535\n         },\n         {\n          \"type\": \"null\"\n         }\n        ]\n       },\n       \"from\": {\n        \"type\": \"array\",\n        \"items\": {\n         \"type\": \"number\"\n        },\n        \"minItems\": 2,\n        \"maxItems\": 2\n       },\n       \"to\": {\n        \"type\": \"array\",\n        \"items\": {\n         \"type\": \"number\"\n        },\n        \"minItems\": 2,\n        \"maxItems\": 2\n       },\n       \"ability\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 3\n       },\n       \"affinity\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"radius\": {\n        \"type\": \"number\"\n       },\n       \"direction\": {\n        \"type\": \"array\",\n        \"items\": {\n         \"type\": \"number\"\n        },\n        \"minItems\": 2,\n        \"maxItems\": 2\n       }\n      },\n      \"required\": [\n       \"agent\",\n       \"contact\",\n       \"from\",\n       \"to\",\n       \"ability\",\n       \"affinity\",\n       \"radius\",\n       \"direction\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"couple\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"agent\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"partner\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"id\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 65535\n       },\n       \"affinity\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"previous\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"force\": {\n        \"type\": \"integer\",\n        \"minimum\": 0\n       },\n       \"x\": {\n        \"type\": \"number\"\n       },\n       \"y\": {\n        \"type\": \"number\"\n       }\n      },\n      \"required\": [\n       \"agent\",\n       \"partner\",\n       \"id\",\n       \"affinity\",\n       \"previous\",\n       \"force\",\n       \"x\",\n       \"y\"\n      ],\n      \"additionalProperties\": true\n     }\n    },\n    {\n     \"if\": {\n      \"properties\": {\n       \"kind\": {\n        \"enum\": [\n         \"damage\",\n         \"down\"\n        ]\n       }\n      }\n     },\n     \"then\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"agent\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 2\n       },\n       \"source\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 65535\n       },\n       \"storm\": {\n        \"type\": \"boolean\"\n       }\n      },\n      \"required\": [\n       \"agent\",\n       \"source\",\n       \"storm\"\n      ],\n      \"additionalProperties\": true\n     }\n    }\n   ]\n  },\n  \"cast\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"op\": {\n     \"enum\": [\n      \"idle\",\n      \"primary\",\n      \"secondary\",\n      \"skill\",\n      \"ultimate\",\n      \"dodge\",\n      \"jump\",\n      \"repair\",\n      \"revive\",\n      \"use\",\n      \"supply\",\n      \"recall\"\n     ]\n    },\n    \"elapsed\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"wind\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"active\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"total\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"target\": {\n     \"anyOf\": [\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0,\n       \"maximum\": 65535\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"ally\": {\n     \"anyOf\": [\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0,\n       \"maximum\": 2\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"aim\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"pos\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    }\n   },\n   \"required\": [\n    \"op\",\n    \"elapsed\",\n    \"wind\",\n    \"active\",\n    \"total\",\n    \"target\",\n    \"ally\",\n    \"aim\",\n    \"pos\"\n   ],\n   \"additionalProperties\": false\n  },\n  \"pilot\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"class\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 5\n    },\n    \"pos\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"face\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"velocity\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"lift\": {\n     \"type\": \"number\"\n    },\n    \"height\": {\n     \"type\": \"number\"\n    },\n    \"drop\": {\n     \"type\": \"number\"\n    },\n    \"hp\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"max_hp\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"energy\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 100\n    },\n    \"stability\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 100\n    },\n    \"shield\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 68\n    },\n    \"cost\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0\n     },\n     \"minItems\": 7,\n     \"maxItems\": 7\n    },\n    \"fatigue\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"cd\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0\n     },\n     \"minItems\": 7,\n     \"maxItems\": 7\n    },\n    \"busy\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"cast\": {\n     \"anyOf\": [\n      {\n       \"$ref\": \"#/$defs/cast\"\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"invuln\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"stagger\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"guard\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"counter\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"down\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"hit\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"evaded\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"gift_cd\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"revives\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"reboots\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"kits\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 4\n    },\n    \"gear\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 15\n     },\n     \"maxItems\": 3,\n     \"uniqueItems\": true\n    },\n    \"replace\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"offer\": {\n     \"anyOf\": [\n      {\n       \"type\": \"array\",\n       \"items\": {\n        \"type\": \"integer\",\n        \"minimum\": 0,\n        \"maximum\": 15\n       },\n       \"minItems\": 2,\n       \"maxItems\": 2\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"signal\": {\n     \"anyOf\": [\n      {\n       \"type\": \"array\",\n       \"prefixItems\": [\n        {\n         \"type\": \"object\",\n         \"properties\": {\n          \"kind\": {\n           \"enum\": [\n            \"route\",\n            \"regroup\",\n            \"help\",\n            \"burst\",\n            \"supply\",\n            \"danger\"\n           ]\n          },\n          \"pos\": {\n           \"type\": \"array\",\n           \"items\": {\n            \"type\": \"number\",\n            \"minimum\": -500,\n            \"maximum\": 500\n           },\n           \"minItems\": 2,\n           \"maxItems\": 2\n          }\n         },\n         \"required\": [\n          \"kind\",\n          \"pos\"\n         ],\n         \"additionalProperties\": false\n        },\n        {\n         \"type\": \"integer\",\n         \"minimum\": 0\n        }\n       ],\n       \"items\": false,\n       \"minItems\": 2\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"travel\": {\n     \"anyOf\": [\n      {\n       \"type\": \"array\",\n       \"prefixItems\": [\n        {\n         \"type\": \"array\",\n         \"items\": {\n          \"type\": \"number\"\n         },\n         \"minItems\": 2,\n         \"maxItems\": 2\n        },\n        {\n         \"type\": \"array\",\n         \"items\": {\n          \"type\": \"number\"\n         },\n         \"minItems\": 2,\n         \"maxItems\": 2\n        },\n        {\n         \"type\": \"integer\",\n         \"minimum\": 0\n        }\n       ],\n       \"items\": false,\n       \"minItems\": 3\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"zone\": {\n     \"anyOf\": [\n      {\n       \"type\": \"array\",\n       \"prefixItems\": [\n        {\n         \"type\": \"array\",\n         \"items\": {\n          \"type\": \"number\"\n         },\n         \"minItems\": 2,\n         \"maxItems\": 2\n        },\n        {\n         \"type\": \"integer\",\n         \"minimum\": 0\n        },\n        {\n         \"type\": \"number\"\n        },\n        {\n         \"type\": \"integer\",\n         \"minimum\": 0\n        }\n       ],\n       \"items\": false,\n       \"minItems\": 4\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"tether\": {\n     \"type\": \"array\",\n     \"prefixItems\": [\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0,\n       \"maximum\": 65535\n      },\n      {\n       \"type\": \"array\",\n       \"items\": {\n        \"type\": \"number\"\n       },\n       \"minItems\": 2,\n       \"maxItems\": 2\n      },\n      {\n       \"type\": \"number\"\n      },\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      }\n     ],\n     \"items\": false,\n     \"minItems\": 4\n    },\n    \"impulse\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"trade\": {\n     \"anyOf\": [\n      {\n       \"type\": \"object\",\n       \"properties\": {\n        \"from\": {\n         \"type\": \"integer\",\n         \"minimum\": 0,\n         \"maximum\": 2\n        },\n        \"slot\": {\n         \"type\": \"integer\",\n         \"minimum\": 0,\n         \"maximum\": 2\n        },\n        \"item\": {\n         \"type\": \"integer\",\n         \"minimum\": 0,\n         \"maximum\": 15\n        },\n        \"until\": {\n         \"type\": \"integer\",\n         \"minimum\": 0\n        }\n       },\n       \"required\": [\n        \"from\",\n        \"slot\",\n        \"item\",\n        \"until\"\n       ],\n       \"additionalProperties\": false\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    }\n   },\n   \"required\": [\n    \"class\",\n    \"pos\",\n    \"face\",\n    \"velocity\",\n    \"lift\",\n    \"height\",\n    \"drop\",\n    \"hp\",\n    \"max_hp\",\n    \"energy\",\n    \"stability\",\n    \"shield\",\n    \"cost\",\n    \"fatigue\",\n    \"cd\",\n    \"busy\",\n    \"cast\",\n    \"invuln\",\n    \"stagger\",\n    \"guard\",\n    \"counter\",\n    \"down\",\n    \"hit\",\n    \"evaded\",\n    \"gift_cd\",\n    \"revives\",\n    \"reboots\",\n    \"kits\",\n    \"gear\",\n    \"replace\",\n    \"offer\",\n    \"signal\",\n    \"travel\",\n    \"zone\",\n    \"trade\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"machine\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"id\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 65535\n    },\n    \"kind\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 51\n    },\n    \"site\": {\n     \"anyOf\": [\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"pos\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"height\": {\n     \"type\": \"number\"\n    },\n    \"face\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"aim\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"radius\": {\n     \"type\": \"number\"\n    },\n    \"aggro\": {\n     \"type\": \"boolean\"\n    },\n    \"phase\": {\n     \"enum\": [\n      1,\n      2\n     ]\n    },\n    \"affinity\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"focus\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"timing\": {\n     \"anyOf\": [\n      {\n       \"type\": \"array\",\n       \"items\": {\n        \"type\": \"integer\",\n        \"minimum\": 0\n       },\n       \"minItems\": 2,\n       \"maxItems\": 2\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"pattern\": {\n     \"anyOf\": [\n      {\n       \"type\": \"string\"\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"hp\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"max_hp\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"stability\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"max_stability\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"break_left\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"charge\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"locked\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"cooldown\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"change\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"mark\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"hit\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"vulnerable\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"support\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"vanes\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 4095\n    },\n    \"vent\": {\n     \"type\": \"array\",\n     \"prefixItems\": [\n      {\n       \"type\": \"array\",\n       \"items\": {\n        \"type\": \"number\"\n       },\n       \"minItems\": 2,\n       \"maxItems\": 2\n      },\n      {\n       \"type\": \"number\"\n      },\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      }\n     ],\n     \"items\": false,\n     \"minItems\": 3\n    },\n    \"grid\": {\n     \"type\": \"array\",\n     \"prefixItems\": [\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0,\n       \"maximum\": 2\n      },\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      }\n     ],\n     \"items\": false,\n     \"minItems\": 2\n    },\n    \"rolled\": {\n     \"type\": \"number\"\n    },\n    \"orbit\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"number\"\n      },\n      \"minItems\": 2,\n      \"maxItems\": 2\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"relays\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"anyOf\": [\n       {\n        \"type\": \"array\",\n        \"items\": {\n         \"type\": \"number\"\n        },\n        \"minItems\": 2,\n        \"maxItems\": 2\n       },\n       {\n        \"type\": \"null\"\n       }\n      ]\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"hull\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"number\"\n      },\n      \"minItems\": 2,\n      \"maxItems\": 2\n     },\n     \"minItems\": 9,\n     \"maxItems\": 9\n    },\n    \"contact\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"number\"\n      },\n      \"minItems\": 2,\n      \"maxItems\": 2\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"tow\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"state\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"state_by\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 3\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"clear\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"boolean\"\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    }\n   },\n   \"required\": [\n    \"id\",\n    \"kind\",\n    \"site\",\n    \"pos\",\n    \"height\",\n    \"face\",\n    \"aim\",\n    \"radius\",\n    \"aggro\",\n    \"phase\",\n    \"affinity\",\n    \"focus\",\n    \"timing\",\n    \"pattern\",\n    \"hp\",\n    \"max_hp\",\n    \"stability\",\n    \"max_stability\",\n    \"break_left\",\n    \"charge\",\n    \"locked\",\n    \"cooldown\",\n    \"change\",\n    \"mark\",\n    \"hit\",\n    \"vulnerable\",\n    \"support\",\n    \"state\",\n    \"state_by\",\n    \"clear\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"hazard\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"source\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 65535\n    },\n    \"pattern\": {\n     \"type\": \"string\"\n    },\n    \"shape\": {\n     \"enum\": [\n      \"line\",\n      \"disk\",\n      \"ring\",\n      \"share\",\n      \"low\",\n      \"pool\",\n      \"fan\"\n     ]\n    },\n    \"a\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"b\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"radius\": {\n     \"type\": \"number\"\n    },\n    \"inner\": {\n     \"type\": \"number\"\n    },\n    \"pull\": {\n     \"type\": \"number\"\n    },\n    \"id\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"start\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"impact\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"end\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"damage\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"affinity\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"bound\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"beam\": {\n     \"enum\": [\n      true\n     ]\n    },\n    \"screen\": {\n     \"type\": \"array\",\n     \"prefixItems\": [\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0,\n       \"maximum\": 2\n      },\n      {\n       \"type\": \"array\",\n       \"items\": {\n        \"type\": \"number\"\n       },\n       \"minItems\": 2,\n       \"maxItems\": 2\n      }\n     ],\n     \"items\": false,\n     \"minItems\": 2\n    },\n    \"haul\": {\n     \"type\": \"array\",\n     \"prefixItems\": [\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0,\n       \"maximum\": 2\n      },\n      {\n       \"anyOf\": [\n        {\n         \"type\": \"integer\",\n         \"minimum\": 0,\n         \"maximum\": 2\n        },\n        {\n         \"type\": \"null\"\n        }\n       ]\n      },\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      }\n     ],\n     \"items\": false,\n     \"minItems\": 3\n    },\n    \"guide\": {\n     \"type\": \"array\",\n     \"prefixItems\": [\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0,\n       \"maximum\": 2\n      },\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      }\n     ],\n     \"items\": false,\n     \"minItems\": 2\n    },\n    \"sweep\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"number\"\n      },\n      \"minItems\": 2,\n      \"maxItems\": 2\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"port\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 11\n    },\n    \"feed\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 65535\n    },\n    \"front\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"echo\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    }\n   },\n   \"required\": [\n    \"source\",\n    \"pattern\",\n    \"shape\",\n    \"a\",\n    \"b\",\n    \"radius\",\n    \"inner\",\n    \"pull\",\n    \"id\",\n    \"start\",\n    \"impact\",\n    \"end\",\n    \"damage\",\n    \"affinity\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"ability\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"wind\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"active\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"recovery\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"cost\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"cd\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"power\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"force\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"area\": {\n     \"type\": \"number\"\n    },\n    \"reach\": {\n     \"type\": \"number\"\n    }\n   },\n   \"required\": [\n    \"wind\",\n    \"active\",\n    \"recovery\",\n    \"cost\",\n    \"cd\",\n    \"power\",\n    \"force\",\n    \"area\",\n    \"reach\"\n   ],\n   \"additionalProperties\": false\n  },\n  \"site\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"id\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"pos\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     },\n     \"minItems\": 2,\n     \"maxItems\": 2\n    },\n    \"kind\": {\n     \"enum\": [\n      \"patrol\",\n      \"camp\",\n      \"field\",\n      \"cache\",\n      \"station\",\n      \"rail\"\n     ]\n    },\n    \"affinity\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"cleared\": {\n     \"type\": \"boolean\"\n    },\n    \"to\": {\n     \"anyOf\": [\n      {\n       \"type\": \"array\",\n       \"items\": {\n        \"type\": \"number\"\n       },\n       \"minItems\": 2,\n       \"maxItems\": 2\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"salvage\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 15\n    },\n    \"installation\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 50\n    },\n    \"grid\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"stock\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 11\n    },\n    \"launch_ticks\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    }\n   },\n   \"required\": [\n    \"id\",\n    \"pos\",\n    \"kind\",\n    \"affinity\",\n    \"cleared\",\n    \"to\"\n   ],\n   \"additionalProperties\": false\n  },\n  \"world\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"stage\": {\n     \"enum\": [\n      \"day1\",\n      \"night1\",\n      \"day2\",\n      \"night2\",\n      \"prepare\",\n      \"final\"\n     ]\n    },\n    \"tick\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"since\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"limit\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"xp\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"level\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"storm\": {\n     \"type\": \"object\",\n     \"properties\": {\n      \"center\": {\n       \"type\": \"array\",\n       \"items\": {\n        \"type\": \"number\"\n       },\n       \"minItems\": 2,\n       \"maxItems\": 2\n      },\n      \"radius\": {\n       \"type\": \"number\"\n      },\n      \"remaining\": {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      },\n      \"closing\": {\n       \"type\": \"boolean\"\n      },\n      \"docked\": {\n       \"type\": \"integer\",\n       \"minimum\": 0,\n       \"maximum\": 2\n      }\n     },\n     \"required\": [\n      \"center\",\n      \"radius\",\n      \"remaining\",\n      \"closing\",\n      \"docked\"\n     ],\n     \"additionalProperties\": false\n    },\n    \"cleared\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0\n     }\n    },\n    \"bosses\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 37\n     }\n    },\n    \"team\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"$ref\": \"#/$defs/pilot\"\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"enemies\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"$ref\": \"#/$defs/machine\"\n     }\n    },\n    \"hazards\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"$ref\": \"#/$defs/hazard\"\n     }\n    },\n    \"events\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"$ref\": \"#/$defs/event\"\n     }\n    },\n    \"supplies\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"array\",\n      \"prefixItems\": [\n       {\n        \"type\": \"array\",\n        \"items\": {\n         \"type\": \"number\"\n        },\n        \"minItems\": 2,\n        \"maxItems\": 2\n       },\n       {\n        \"type\": \"integer\",\n        \"minimum\": 0\n       }\n      ],\n      \"items\": false,\n      \"minItems\": 2\n     }\n    },\n    \"result\": {\n     \"anyOf\": [\n      {\n       \"enum\": [\n        \"wipe\",\n        \"collapse\",\n        \"victory\"\n       ]\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    }\n   },\n   \"required\": [\n    \"stage\",\n    \"tick\",\n    \"since\",\n    \"limit\",\n    \"xp\",\n    \"level\",\n    \"storm\",\n    \"cleared\",\n    \"bosses\",\n    \"team\",\n    \"enemies\",\n    \"hazards\",\n    \"events\",\n    \"supplies\",\n    \"result\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"info\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"profile\": {\n     \"enum\": [\n      \"agent\",\n      \"compact\",\n      \"fixture\",\n      \"local\"\n     ]\n    },\n    \"names\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"string\"\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"classes\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 5\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"boss\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 5\n    },\n    \"weakness\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"hz\": {\n     \"enum\": [\n      30\n     ]\n    },\n    \"step\": {\n     \"enum\": [\n      3\n     ]\n    },\n    \"closing_ticks\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"extent\": {\n     \"type\": \"number\"\n    },\n    \"obstacles\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"number\"\n      },\n      \"minItems\": 3,\n      \"maxItems\": 3\n     }\n    },\n    \"bridges\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     }\n    },\n    \"causeways\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"number\"\n      },\n      \"minItems\": 5,\n      \"maxItems\": 5\n     }\n    },\n    \"sites\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"$ref\": \"#/$defs/site\"\n     }\n    },\n    \"site_heights\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"number\"\n     }\n    },\n    \"native\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 2\n     },\n     \"minItems\": 6,\n     \"maxItems\": 6\n    },\n    \"coupling\": {\n     \"type\": \"object\",\n     \"properties\": {\n      \"residue\": {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      },\n      \"window\": {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      },\n      \"force\": {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      }\n     },\n     \"required\": [\n      \"residue\",\n      \"window\",\n      \"force\"\n     ],\n     \"additionalProperties\": false\n    },\n    \"kits\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"$ref\": \"#/$defs/ability\"\n      },\n      \"minItems\": 7,\n      \"maxItems\": 7\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    }\n   },\n   \"required\": [\n    \"profile\",\n    \"names\",\n    \"classes\",\n    \"boss\",\n    \"weakness\",\n    \"hz\",\n    \"step\",\n    \"closing_ticks\",\n    \"extent\",\n    \"obstacles\",\n    \"bridges\",\n    \"causeways\",\n    \"sites\",\n    \"site_heights\",\n    \"native\",\n    \"coupling\",\n    \"kits\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"waiting\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"type\": {\n     \"enum\": [\n      \"waiting\"\n     ]\n    }\n   },\n   \"required\": [\n    \"type\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"selection\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"type\": {\n     \"enum\": [\n      \"selection\"\n     ]\n    },\n    \"v\": {\n     \"enum\": [\n      1\n     ]\n    },\n    \"slot\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"profile\": {\n     \"enum\": [\n      \"agent\",\n      \"compact\",\n      \"fixture\",\n      \"local\"\n     ]\n    },\n    \"names\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"string\"\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"seconds\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"locked\": {\n     \"anyOf\": [\n      {\n       \"type\": \"integer\",\n       \"minimum\": 0,\n       \"maximum\": 5\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"classes\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 5\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    },\n    \"roster\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"connected\": {\n        \"type\": \"boolean\"\n       },\n       \"class\": {\n        \"anyOf\": [\n         {\n          \"type\": \"integer\",\n          \"minimum\": 0,\n          \"maximum\": 5\n         },\n         {\n          \"type\": \"null\"\n         }\n        ]\n       },\n       \"ready\": {\n        \"type\": \"boolean\"\n       }\n      },\n      \"required\": [\n       \"connected\",\n       \"class\",\n       \"ready\"\n      ],\n      \"additionalProperties\": false\n     },\n     \"minItems\": 3,\n     \"maxItems\": 3\n    }\n   },\n   \"required\": [\n    \"type\",\n    \"v\",\n    \"profile\",\n    \"names\",\n    \"seconds\",\n    \"locked\",\n    \"classes\",\n    \"roster\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"player\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"type\": {\n     \"enum\": [\n      \"observation\"\n     ]\n    },\n    \"v\": {\n     \"enum\": [\n      1\n     ]\n    },\n    \"slot\": {\n     \"type\": \"integer\",\n     \"minimum\": 0,\n     \"maximum\": 2\n    },\n    \"last\": {\n     \"anyOf\": [\n      {\n       \"type\": \"string\"\n      },\n      {\n       \"type\": \"null\"\n      }\n     ]\n    },\n    \"link_ms\": {\n     \"type\": \"integer\",\n     \"minimum\": 0\n    },\n    \"world\": {\n     \"$ref\": \"#/$defs/world\"\n    },\n    \"info\": {\n     \"$ref\": \"#/$defs/info\"\n    }\n   },\n   \"required\": [\n    \"type\",\n    \"v\",\n    \"slot\",\n    \"last\",\n    \"world\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"global\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"type\": {\n     \"enum\": [\n      \"observation\"\n     ]\n    },\n    \"world\": {\n     \"$ref\": \"#/$defs/world\"\n    },\n    \"info\": {\n     \"$ref\": \"#/$defs/info\"\n    }\n   },\n   \"required\": [\n    \"type\",\n    \"world\"\n   ],\n   \"additionalProperties\": true,\n   \"not\": {\n    \"required\": [\n     \"slot\"\n    ]\n   }\n  },\n  \"echo\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"type\": {\n     \"enum\": [\n      \"echo\"\n     ]\n    },\n    \"echo\": {\n     \"enum\": [\n      1,\n      2,\n      3\n     ]\n    }\n   },\n   \"required\": [\n    \"type\",\n    \"echo\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"deployment\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"type\": {\n     \"enum\": [\n      \"deployment\"\n     ]\n    },\n    \"world\": {\n     \"$ref\": \"#/$defs/world\"\n    },\n    \"info\": {\n     \"$ref\": \"#/$defs/info\"\n    }\n   },\n   \"required\": [\n    \"type\",\n    \"world\",\n    \"info\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"arrival\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"type\": {\n     \"enum\": [\n      \"arrival\"\n     ]\n    },\n    \"world\": {\n     \"$ref\": \"#/$defs/world\"\n    },\n    \"info\": {\n     \"$ref\": \"#/$defs/info\"\n    }\n   },\n   \"required\": [\n    \"type\",\n    \"world\",\n    \"info\"\n   ],\n   \"additionalProperties\": true\n  },\n  \"final\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"type\": {\n     \"enum\": [\n      \"final\"\n     ]\n    },\n    \"world\": {\n     \"$ref\": \"#/$defs/world\"\n    },\n    \"info\": {\n     \"$ref\": \"#/$defs/info\"\n    },\n    \"results\": {\n     \"type\": \"object\",\n     \"properties\": {\n      \"scores\": {\n       \"type\": \"array\",\n       \"items\": {\n        \"type\": \"number\"\n       },\n       \"minItems\": 3,\n       \"maxItems\": 3\n      },\n      \"ticks\": {\n       \"type\": \"integer\",\n       \"minimum\": 0\n      }\n     },\n     \"required\": [\n      \"scores\",\n      \"ticks\"\n     ],\n     \"additionalProperties\": true\n    }\n   },\n   \"required\": [\n    \"type\",\n    \"world\",\n    \"info\",\n    \"results\"\n   ],\n   \"additionalProperties\": true\n  }\n },\n \"oneOf\": [\n  {\n   \"$ref\": \"#/$defs/selection\"\n  },\n  {\n   \"$ref\": \"#/$defs/waiting\"\n  },\n  {\n   \"$ref\": \"#/$defs/player\"\n  },\n  {\n   \"$ref\": \"#/$defs/global\"\n  },\n  {\n   \"$ref\": \"#/$defs/echo\"\n  },\n  {\n   \"$ref\": \"#/$defs/deployment\"\n  },\n  {\n   \"$ref\": \"#/$defs/arrival\"\n  },\n  {\n   \"$ref\": \"#/$defs/final\"\n  }\n ]\n}\n```"
+          }
+        }
+      ]
+    },
+    "replay_viewer": {
+      "bundle": "viewer"
+    }
+  },
+  "player": [
+    {
+      "id": "crew",
+      "type": "player",
+      "name": "Cooperative pilot",
+      "image": "{{POLICY_IMAGE}}",
+      "resources": {
+        "requests": {
+          "cpu": "250m",
+          "memory": "256Mi"
+        }
+      },
+      "description": "A deterministic single-seat policy that signals routes and responds to allies in distress."
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "name": "Expedition",
+      "description": "Complete two-day agent expedition with accelerated decisions.",
+      "game_config": {
+        "profile": "agent",
+        "classes": [
+          0,
+          2,
+          5
+        ],
+        "players": [
+          {
+            "name": "Pilot 1"
+          },
+          {
+            "name": "Pilot 2"
+          },
+          {
+            "name": "Pilot 3"
+          }
+        ],
+        "player_connect_timeout_seconds": 90
+      }
+    },
+    {
+      "id": "compact",
+      "name": "Compact expedition",
+      "description": "Real-time mixed expedition with shorter travel and combat budgets.",
+      "game_config": {
+        "profile": "compact",
+        "classes": [
+          0,
+          2,
+          5
+        ],
+        "players": [
+          {
+            "name": "Pilot 1"
+          },
+          {
+            "name": "Pilot 2"
+          },
+          {
+            "name": "Pilot 3"
+          }
+        ],
+        "player_connect_timeout_seconds": 90
+      }
+    },
+    {
+      "id": "local",
+      "name": "Local expedition",
+      "description": "Local real-time expedition only. Exceeds the hosted deadline.",
+      "game_config": {
+        "profile": "local",
+        "classes": [
+          0,
+          2,
+          5
+        ],
+        "players": [
+          {
+            "name": "Pilot 1"
+          },
+          {
+            "name": "Pilot 2"
+          },
+          {
+            "name": "Pilot 3"
+          }
+        ],
+        "player_connect_timeout_seconds": 90
+      }
+    },
+    {
+      "id": "fixture",
+      "name": "Certification",
+      "description": "Fixed short run using the same decisions and lifecycle.",
+      "game_config": {
+        "profile": "fixture",
+        "classes": [
+          0,
+          2,
+          5
+        ],
+        "players": [
+          {
+            "name": "Pilot 1"
+          },
+          {
+            "name": "Pilot 2"
+          },
+          {
+            "name": "Pilot 3"
+          }
+        ],
+        "player_connect_timeout_seconds": 30,
+        "seed": 18
+      }
+    }
+  ],
+  "certification": {
+    "game_config": {
+      "profile": "fixture",
+      "classes": [
+        0,
+        2,
+        5
+      ],
+      "players": [
+        {
+          "name": "Pilot 1"
+        },
+        {
+          "name": "Pilot 2"
+        },
+        {
+          "name": "Pilot 3"
+        }
+      ],
+      "player_connect_timeout_seconds": 30,
+      "seed": 18
+    },
+    "players": [
+      {
+        "player_id": "crew"
+      },
+      {
+        "player_id": "crew"
+      },
+      {
+        "player_id": "crew"
+      }
+    ]
+  }
+}

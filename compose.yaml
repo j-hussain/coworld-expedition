@@ -1,0 +1,13 @@
+services:
+  game:
+    image: expedition-game:local
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile
+  policy:
+    image: expedition-policy:local
+    platform: linux/amd64
+    build:
+      context: policies
+      dockerfile: Dockerfile

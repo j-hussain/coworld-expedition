@@ -1,0 +1,20 @@
+--- a/minimal.py
++++ b/minimal.py
+@@ -22,7 +22,16 @@
+                 w = m["world"]
+                 me = w["team"][m["slot"]]
+                 action = {}
+-                if me["hp"]:
++                free = me["hp"] and not (me["busy"] or me["stagger"] or me["travel"])
++                if (
++                    free
++                    and me["hp"] <= 0.30 * me["max_hp"]
++                    and me["kits"] > 0
++                    and me["cd"][6] == 0
++                    and me["energy"] >= me["cost"][6]
++                ):
++                    action = {"op": "repair"}
++                elif me["hp"]:
+                     x, z = me["pos"]
+                     foe = min(
+                         w["enemies"], key=lambda e: math.dist(me["pos"], e["pos"]), default=None

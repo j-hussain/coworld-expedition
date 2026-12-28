@@ -1,0 +1,30 @@
+{
+  "rules": "ade5a19ec099c5cc3eb23483fe5280f37798488e093fda935b642599a36594c4",
+  "totals": {
+    "runs": 1,
+    "ticks": 2379,
+    "decisions": 793,
+    "events": 266,
+    "timeline": 19,
+    "seeks": 24,
+    "bytes": 12362
+  },
+  "verified": [
+    {
+      "index": 0,
+      "key": "coworld-cert-spkbhdin",
+      "checksum": 3253671483,
+      "score": 1,
+      "outcome": "victory",
+      "seed": 18,
+      "ticks": 2379,
+      "decisions": 793,
+      "events": 266,
+      "timeline": 19,
+      "seeks": 24,
+      "bytes": 12362,
+      "sha256": "a84f58d0fd371d0ce6dfad7f8b8311640182dc15a42b658688def93c2a907770",
+      "loadMs": 33.28
+    }
+  ]
+}

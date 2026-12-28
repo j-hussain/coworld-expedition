@@ -1,0 +1,1100 @@
+{
+  "profile": "agent",
+  "blocks": 72,
+  "rows": 216,
+  "by_policy": {
+    "solo": {
+      "episodes": 72,
+      "wins": 33,
+      "win_rate": 0.458333,
+      "score": 0.915261,
+      "scores": {
+        "min": 0.496,
+        "p10": 0.84826,
+        "p50": 0.9125,
+        "p90": 1.0,
+        "max": 1.0
+      },
+      "success_sec": {
+        "min": 1735.63333,
+        "p10": 1779.38,
+        "p50": 1831.63333,
+        "p90": 1863.94,
+        "max": 1901.73333
+      },
+      "final_success_sec": {
+        "min": 235.1,
+        "p10": 263.08,
+        "p50": 311.23333,
+        "p90": 354.0,
+        "max": 382.66667
+      },
+      "successful_fights_sec": {
+        "night1": {
+          "min": 78.63333,
+          "p10": 88.33333,
+          "p50": 105.43333,
+          "p90": 121.83333,
+          "max": 130.13333
+        },
+        "night2": {
+          "min": 129.0,
+          "p10": 153.14667,
+          "p50": 180.5,
+          "p90": 229.32667,
+          "max": 242.8
+        },
+        "final": {
+          "min": 235.1,
+          "p10": 263.08,
+          "p50": 311.23333,
+          "p90": 354.0,
+          "max": 382.66667
+        }
+      },
+      "final_success_by_boss_sec": {
+        "0": {
+          "min": 254.76667,
+          "p10": 257.85667,
+          "p50": 273.0,
+          "p90": 300.97,
+          "max": 338.5
+        },
+        "1": {
+          "min": 235.1,
+          "p10": 285.29,
+          "p50": 324.75,
+          "p90": 353.33,
+          "max": 354.2
+        },
+        "2": {
+          "min": 335.3,
+          "p10": 337.17,
+          "p50": 344.65,
+          "p90": 352.13,
+          "max": 354.0
+        },
+        "3": {
+          "min": 289.0,
+          "p10": 290.6,
+          "p50": 296.16667,
+          "p90": 325.71333,
+          "max": 338.9
+        },
+        "4": {
+          "min": 330.6,
+          "p10": 331.88,
+          "p50": 337.0,
+          "p90": 373.53333,
+          "max": 382.66667
+        },
+        "5": {
+          "min": 362.8,
+          "p10": 362.8,
+          "p50": 362.8,
+          "p90": 362.8,
+          "max": 362.8
+        }
+      },
+      "final_attempts": 68,
+      "mean_level": 10.541667,
+      "mean_sites": 40.694444,
+      "mean_intercepts": 2.194444,
+      "mean_sockets": 3.0,
+      "failed_at": {
+        "final": 35,
+        "night2": 4
+      },
+      "outcomes": {
+        "collapse": 39,
+        "victory": 33
+      },
+      "mean_recovery": {
+        "disabled_ticks": 154.791667,
+        "day_disabled_ticks": 143.069444,
+        "longest_disabled_ticks": 136.458333,
+        "lost_gear": 0.208333,
+        "lost_kits": 0.097222,
+        "long_outages": 0.0,
+        "down_at_dusk": 0.0
+      },
+      "mean_stats": {
+        "taken": 7167.208333,
+        "damage": 117860.930556,
+        "ally_repairs": 1975.736111,
+        "ally_prevented": 904.458333,
+        "combos": 0.0,
+        "couplings": 105.361111,
+        "taps": 856.013889,
+        "supplied": 0.0,
+        "downed": 0.25,
+        "evades": 245.736111,
+        "gifts": 0.0,
+        "interrupts": 52.138889,
+        "kits": 5.75,
+        "movement": 3199749.472222,
+        "pings": 0.0,
+        "punish": 45806.597222,
+        "repairs": 7089.569444,
+        "revives": 0.041667,
+        "recalls": 0.0,
+        "reboots": 0.208333,
+        "shared": 6.236111,
+        "staggers": 150.208333,
+        "swaps": 0.0
+      },
+      "network": {
+        "absent": 0,
+        "actions": 3984144,
+        "disconnects": 0,
+        "timeouts": 0,
+        "late": 0,
+        "invalid": 0,
+        "illegal": 0
+      },
+      "budget": {
+        "wall": {
+          "min": 5.922,
+          "p10": 6.7524,
+          "p50": 7.1415,
+          "p90": 7.5483,
+          "max": 8.306
+        },
+        "sim_us": {
+          "min": 158269,
+          "p10": 172139.8,
+          "p50": 184475.0,
+          "p90": 196842.7,
+          "max": 217772
+        },
+        "play_ms": {
+          "min": 5426,
+          "p10": 6242.5,
+          "p50": 6651.0,
+          "p90": 7047.6,
+          "max": 7796
+        },
+        "bytes": {
+          "min": 400401,
+          "p10": 474545.9,
+          "p50": 509989.5,
+          "p90": 532724.7,
+          "max": 550491
+        },
+        "py_us_per_action": {
+          "min": 70.49,
+          "p10": 72.502,
+          "p50": 75.39,
+          "p90": 80.383,
+          "max": 85.11
+        },
+        "worst_seat_p95_us": {
+          "min": 342,
+          "p10": 349.1,
+          "p50": 364.0,
+          "p90": 394.7,
+          "max": 489
+        }
+      }
+    },
+    "crew": {
+      "episodes": 72,
+      "wins": 69,
+      "win_rate": 0.958333,
+      "score": 0.984768,
+      "scores": {
+        "min": 0.4925,
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 1.0,
+        "max": 1.0
+      },
+      "success_sec": {
+        "min": 1671.13333,
+        "p10": 1701.27333,
+        "p50": 1760.8,
+        "p90": 1842.39333,
+        "max": 1884.3
+      },
+      "final_success_sec": {
+        "min": 202.8,
+        "p10": 216.27333,
+        "p50": 257.83333,
+        "p90": 349.76667,
+        "max": 379.0
+      },
+      "successful_fights_sec": {
+        "night1": {
+          "min": 71.63333,
+          "p10": 87.55333,
+          "p50": 102.83333,
+          "p90": 116.96,
+          "max": 134.13333
+        },
+        "night2": {
+          "min": 115.33333,
+          "p10": 133.94,
+          "p50": 168.6,
+          "p90": 198.86,
+          "max": 238.9
+        },
+        "final": {
+          "min": 202.8,
+          "p10": 216.27333,
+          "p50": 257.83333,
+          "p90": 349.76667,
+          "max": 379.0
+        }
+      },
+      "final_success_by_boss_sec": {
+        "0": {
+          "min": 226.7,
+          "p10": 229.36667,
+          "p50": 233.8,
+          "p90": 247.3,
+          "max": 252.6
+        },
+        "1": {
+          "min": 202.8,
+          "p10": 205.12,
+          "p50": 212.5,
+          "p90": 226.64,
+          "max": 229.3
+        },
+        "2": {
+          "min": 282.0,
+          "p10": 297.3,
+          "p50": 309.7,
+          "p90": 326.6,
+          "max": 328.63333
+        },
+        "3": {
+          "min": 227.8,
+          "p10": 228.54,
+          "p50": 248.93333,
+          "p90": 285.92333,
+          "max": 302.03333
+        },
+        "4": {
+          "min": 233.76667,
+          "p10": 246.06333,
+          "p50": 262.5,
+          "p90": 273.77,
+          "max": 282.7
+        },
+        "5": {
+          "min": 307.33333,
+          "p10": 335.5,
+          "p50": 352.9,
+          "p90": 369.2,
+          "max": 379.0
+        }
+      },
+      "final_attempts": 70,
+      "mean_level": 10.805556,
+      "mean_sites": 41.569444,
+      "mean_intercepts": 2.722222,
+      "mean_sockets": 3.0,
+      "failed_at": {
+        "final": 1,
+        "night2": 2
+      },
+      "outcomes": {
+        "collapse": 3,
+        "victory": 69
+      },
+      "mean_recovery": {
+        "disabled_ticks": 0.0,
+        "day_disabled_ticks": 0.0,
+        "longest_disabled_ticks": 0.0,
+        "lost_gear": 0.0,
+        "lost_kits": 0.0,
+        "long_outages": 0.0,
+        "down_at_dusk": 0.0
+      },
+      "mean_stats": {
+        "taken": 3559.319444,
+        "damage": 123638.180556,
+        "ally_repairs": 1065.263889,
+        "ally_prevented": 855.069444,
+        "combos": 0.0,
+        "couplings": 126.805556,
+        "taps": 806.430556,
+        "supplied": 0.027778,
+        "downed": 0.0,
+        "evades": 176.625,
+        "gifts": 0.0,
+        "interrupts": 51.236111,
+        "kits": 1.680556,
+        "movement": 3091505.902778,
+        "pings": 459.930556,
+        "punish": 51336.236111,
+        "repairs": 3492.041667,
+        "revives": 0.0,
+        "recalls": 0.0,
+        "reboots": 0.0,
+        "shared": 32.888889,
+        "staggers": 142.180556,
+        "swaps": 0.0
+      },
+      "network": {
+        "absent": 0,
+        "actions": 3804885,
+        "disconnects": 0,
+        "timeouts": 0,
+        "late": 0,
+        "invalid": 0,
+        "illegal": 0
+      },
+      "budget": {
+        "wall": {
+          "min": 6.061,
+          "p10": 6.5611,
+          "p50": 6.8675,
+          "p90": 7.2216,
+          "max": 7.763
+        },
+        "sim_us": {
+          "min": 154207,
+          "p10": 160730.4,
+          "p50": 168343.0,
+          "p90": 177831.6,
+          "max": 184168
+        },
+        "play_ms": {
+          "min": 5594,
+          "p10": 6053.2,
+          "p50": 6378.5,
+          "p90": 6711.3,
+          "max": 7259
+        },
+        "bytes": {
+          "min": 456072,
+          "p10": 500066.2,
+          "p50": 517116.5,
+          "p90": 534427.6,
+          "max": 546418
+        },
+        "py_us_per_action": {
+          "min": 74.98,
+          "p10": 77.583,
+          "p50": 79.9,
+          "p90": 82.29,
+          "max": 86.33
+        },
+        "worst_seat_p95_us": {
+          "min": 349,
+          "p10": 355.1,
+          "p50": 367.0,
+          "p90": 406.0,
+          "max": 497
+        }
+      }
+    },
+    "pressure": {
+      "episodes": 72,
+      "wins": 16,
+      "win_rate": 0.222222,
+      "score": 0.802904,
+      "scores": {
+        "min": 0.4925,
+        "p10": 0.62244,
+        "p50": 0.7701,
+        "p90": 1.0,
+        "max": 1.0
+      },
+      "success_sec": {
+        "min": 1658.4,
+        "p10": 1666.21667,
+        "p50": 1681.58333,
+        "p90": 1748.88333,
+        "max": 1764.83333
+      },
+      "final_success_sec": {
+        "min": 160.36667,
+        "p10": 165.7,
+        "p50": 188.35,
+        "p90": 219.35,
+        "max": 245.3
+      },
+      "successful_fights_sec": {
+        "night1": {
+          "min": 71.63333,
+          "p10": 88.11667,
+          "p50": 105.28333,
+          "p90": 116.83333,
+          "max": 118.73333
+        },
+        "night2": {
+          "min": 121.5,
+          "p10": 146.98333,
+          "p50": 176.76667,
+          "p90": 205.25,
+          "max": 207.6
+        },
+        "final": {
+          "min": 160.36667,
+          "p10": 165.7,
+          "p50": 188.35,
+          "p90": 219.35,
+          "max": 245.3
+        }
+      },
+      "final_success_by_boss_sec": {
+        "0": {
+          "min": 206.6,
+          "p10": 209.1,
+          "p50": 216.25,
+          "p90": 233.65,
+          "max": 245.3
+        },
+        "1": {
+          "min": 160.36667,
+          "p10": 163.35333,
+          "p50": 170.06667,
+          "p90": 180.64,
+          "max": 201.2
+        },
+        "3": {
+          "min": 216.7,
+          "p10": 216.7,
+          "p50": 216.7,
+          "p90": 216.7,
+          "max": 216.7
+        }
+      },
+      "final_attempts": 70,
+      "mean_level": 10.805556,
+      "mean_sites": 41.569444,
+      "mean_intercepts": 2.722222,
+      "mean_sockets": 3.0,
+      "failed_at": {
+        "final": 54,
+        "night2": 2
+      },
+      "outcomes": {
+        "collapse": 2,
+        "victory": 16,
+        "wipe": 54
+      },
+      "mean_recovery": {
+        "disabled_ticks": 715.013889,
+        "day_disabled_ticks": 0.0,
+        "longest_disabled_ticks": 335.833333,
+        "lost_gear": 0.0,
+        "lost_kits": 0.0,
+        "long_outages": 0.0,
+        "down_at_dusk": 0.0
+      },
+      "mean_stats": {
+        "taken": 6367.805556,
+        "damage": 113200.833333,
+        "ally_repairs": 1728.888889,
+        "ally_prevented": 1177.138889,
+        "combos": 0.0,
+        "couplings": 116.666667,
+        "taps": 755.236111,
+        "supplied": 0.027778,
+        "downed": 3.972222,
+        "evades": 121.152778,
+        "gifts": 0.0,
+        "interrupts": 49.805556,
+        "kits": 7.930556,
+        "movement": 2722332.180556,
+        "pings": 447.736111,
+        "punish": 45412.361111,
+        "repairs": 5641.888889,
+        "revives": 1.680556,
+        "recalls": 0.0,
+        "reboots": 0.0,
+        "shared": 29.458333,
+        "staggers": 137.222222,
+        "swaps": 0.0
+      },
+      "network": {
+        "absent": 0,
+        "actions": 3549939,
+        "disconnects": 0,
+        "timeouts": 0,
+        "late": 0,
+        "invalid": 0,
+        "illegal": 0
+      },
+      "budget": {
+        "wall": {
+          "min": 5.915,
+          "p10": 6.1041,
+          "p50": 6.429,
+          "p90": 6.8417,
+          "max": 7.37
+        },
+        "sim_us": {
+          "min": 153782,
+          "p10": 156472.0,
+          "p50": 165962.5,
+          "p90": 175408.3,
+          "max": 185761
+        },
+        "play_ms": {
+          "min": 5407,
+          "p10": 5590.4,
+          "p50": 5938.5,
+          "p90": 6336.0,
+          "max": 6882
+        },
+        "bytes": {
+          "min": 432027,
+          "p10": 447016.0,
+          "p50": 465199.5,
+          "p90": 484315.1,
+          "max": 502407
+        },
+        "py_us_per_action": {
+          "min": 74.98,
+          "p10": 76.201,
+          "p50": 78.385,
+          "p90": 80.766,
+          "max": 86.82
+        },
+        "worst_seat_p95_us": {
+          "min": 349,
+          "p10": 354.1,
+          "p50": 367.5,
+          "p90": 398.7,
+          "max": 508
+        }
+      }
+    }
+  },
+  "by_boss": {
+    "0": {
+      "solo": 10,
+      "crew": 11,
+      "pressure": 6
+    },
+    "1": {
+      "solo": 12,
+      "crew": 12,
+      "pressure": 9
+    },
+    "2": {
+      "solo": 2,
+      "crew": 11,
+      "pressure": 0
+    },
+    "3": {
+      "solo": 5,
+      "crew": 12,
+      "pressure": 1
+    },
+    "4": {
+      "solo": 3,
+      "crew": 12,
+      "pressure": 0
+    },
+    "5": {
+      "solo": 1,
+      "crew": 11,
+      "pressure": 0
+    }
+  },
+  "prefixes": [
+    {
+      "block": 0,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 1,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 2,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 3,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 4,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 5,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 6,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 7,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 8,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 9,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 10,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 11,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 12,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": false
+    },
+    {
+      "block": 13,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 14,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 15,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 16,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 17,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 18,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 19,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 20,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 21,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 22,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 23,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 24,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 25,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 26,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 27,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 28,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 29,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 30,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 31,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 32,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 33,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 34,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 35,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 36,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 37,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 38,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 39,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 40,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 41,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 42,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 43,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 44,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 45,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 46,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 47,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 48,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 49,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 50,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": false
+    },
+    {
+      "block": 51,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 52,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 53,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 54,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 55,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 56,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 57,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 58,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 59,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 60,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 61,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 62,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 63,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 64,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 65,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 66,
+      "boss": 0,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 67,
+      "boss": 1,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 68,
+      "boss": 2,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 69,
+      "boss": 3,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 70,
+      "boss": 4,
+      "equal_orders": true,
+      "both_enter": true
+    },
+    {
+      "block": 71,
+      "boss": 5,
+      "equal_orders": true,
+      "both_enter": true
+    }
+  ],
+  "matching": 70,
+  "matched_wins": {
+    "crew": 69,
+    "pressure": 16
+  },
+  "crew_minus_solo": {
+    "control": "solo",
+    "change": "crew",
+    "pairs": 72,
+    "blocks": 72,
+    "score": {
+      "mean": 0.069507,
+      "interval": [
+        0.04911,
+        0.09148
+      ]
+    },
+    "wins": {
+      "mean": 0.5,
+      "interval": [
+        0.38889,
+        0.61111
+      ]
+    },
+    "score_up_equal_down": [
+      37,
+      33,
+      2
+    ],
+    "victory_up_equal_down": [
+      36,
+      36,
+      0
+    ]
+  },
+  "crew_minus_pressure": {
+    "control": "pressure",
+    "change": "crew",
+    "pairs": 72,
+    "blocks": 72,
+    "score": {
+      "mean": 0.181864,
+      "interval": [
+        0.15239,
+        0.21265
+      ]
+    },
+    "wins": {
+      "mean": 0.736111,
+      "interval": [
+        0.63889,
+        0.83333
+      ]
+    },
+    "score_up_equal_down": [
+      54,
+      18,
+      0
+    ],
+    "victory_up_equal_down": [
+      53,
+      19,
+      0
+    ]
+  }
+}
